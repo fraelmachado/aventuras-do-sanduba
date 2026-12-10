@@ -21,3 +21,48 @@ for(const [level,from,wind] of [[1,5,3],[2,10,0]])test(`world ${level+1} hidden 
  for(let f=0;f<600&&!landed;f++){const p=s.player,c=p.x+p.w/2;E.step(s,{right:c<tx-6,left:c>tx+6,jumpHeld:true},1/60);if(p.grounded&&p.support===from+1)landed=true;}
  a.ok(landed,'can still land on the next platform after the detour');a.equal(s.rescues,0);
 });
+
+test('volcano requires contact with the flask and never requires embers',()=>{
+ const s=E.create(3),i=s.goal.platform,q=s.platforms[i];
+ a.equal(s.level,3);a.equal(s.stars.length,5);a.ok(s.platforms.every(p=>p.kind==='basalt'));
+ place(s,i);s.player.x=q.x+5;E.step(s,{},1/120);a.equal(s.complete,false);
+ s.player.x=s.goal.x-24;E.step(s,{},1/120);
+ a.equal(s.complete,true);a.equal(s.stars.filter(x=>x.taken).length,0);a.ok(s.events.includes('win'));
+});
+for(const fps of [30,60,120])test(`cross floating stones at ${fps} FPS`,()=>{
+ const s=simulate(3,fps);a.equal(s.complete,true);a.equal(s.rescues,0);
+ a.equal(s.stars.filter(x=>x.taken).length,4);
+});
+test('high ember can be reached with a deliberate jump from a safe stone',()=>{
+ const s=E.create(3);place(s,5);for(let i=0;i<120;i++)E.step(s,{jump:i===0,jumpHeld:true},1/120);
+ a.equal(s.stars[2].taken,true);a.equal(s.player.gliding,false);
+ s.player.y=1500;E.step(s,{},1/120);a.equal(s.player.support,5);a.equal(s.stars[2].taken,true);
+});
+
+const lava=require('./lava.js');
+for(const [checkpoint,stone] of [[0,2],[5,7],[10,12]])test('lava returns to flag '+checkpoint+' and keeps embers',()=>{
+ const s=E.create(3);place(s,checkpoint);E.step(s,{},1/120);a.equal(s.checkpoint,checkpoint);
+ place(s,stone);s.stars[0].taken=true;const events=[];
+ for(let i=0;i<600&&!s.rescues;i++){E.step(s,{},1/120);events.push(...s.events);}
+ a.ok(events.indexOf('lavaWarning')>=0&&events.indexOf('eruption')>events.indexOf('lavaWarning'));
+ a.ok(events.indexOf('lavaHit')>events.indexOf('eruption'));a.equal(s.rescues,1);
+ a.equal(s.player.support,checkpoint);a.equal(s.player.x,s.platforms[checkpoint].x+30);
+ a.equal(s.stars[0].taken,true);a.equal(s.lava.shot,null);
+ for(let i=0;i<1200;i++)E.step(s,{},1/120);
+ a.equal(s.rescues,1);
+});
+test('lava can hit in midair, and flying past its edge is safe',()=>{
+ for(const [offset,expected] of [[0,true],[65,false]]){
+  const s=E.create(3),b={i:2,x:672,y:465,side:-1,age:lava.WARNING+.66*lava.FLIGHT};
+  s.lava.shot=b;const k=lava.point(b,.66);
+  Object.assign(s.player,{x:k.x-24+offset,y:k.y-32,support:-1,grounded:false});
+  E.step(s,{},1/120);a.equal(s.events.includes('lavaHit'),expected);
+ }
+});
+test('eruption keeps its target and ends after impact; other worlds have no lava',()=>{
+ for(const l of [0,1,2])a.equal(E.create(l).lava,undefined);
+ const s=E.create(3);for(let i=0;i<60;i++)E.step(s,{},1/120);
+ const b=s.lava.shot;a.ok(b);a.equal(b.i,1);place(s,0);
+ let impact=false;while(s.lava.shot){a.equal(s.lava.shot,b);E.step(s,{},1/120);impact ||= s.events.includes('lavaImpact');}
+ a.ok(impact);a.equal(s.rescues,0);
+});

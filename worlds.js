@@ -13,6 +13,17 @@ function build(level,P){
   platforms.push(P(4600,-330,140,{kind:'cloud',optional:true}));
   bow={x:4670,y:-385,taken:false};width=5850;goalIndex=14;starIndices=[1,3,{i:6,dx:-185,dy:-125},10,13];
   sections=[{x:0,name:'O primeiro voo',hint:'No ar, segure Pular para abrir o guarda-chuva. Solte para descer!'},{x:1590,name:'Os moinhos do vento',hint:'Abra o guarda-chuva nas correntes de ar para subir.'},{x:3570,name:'Ilhas do pôr do sol',hint:'Escolha quando planar e quando pousar. A touquinha está bem alta!'}];
+ }else if(level===3){
+  const stones=[[0,530,245],[340,512,155],[600,465,145],[865,435,140],[1100,475,140],
+    [1340,490,230],[1675,440,135],[1920,380,130],[2160,335,145],[2410,385,165],
+    [2700,435,215],[3020,455,145],[3300,410,125],[3540,450,135],[3790,400,155],[4050,380,255]];
+  const drift={3:[18,10],6:[16,16],7:[10,20],9:[18,16],11:[21,13],13:[16,20],14:[12,10]};
+  platforms=stones.map(([x,y,w],i)=>{const [ax,ay]=drift[i]||[0,0];
+   return P(x,y,w,{kind:'basalt',checkpoint:[0,5,10].includes(i),moving:!!ay,ax,ay,phase:i*.6,speed:.95});});
+  starIndices=[1,4,{i:5,dx:0,dy:-137},8,12];goalIndex=15;width=4350;bow=null;
+  sections=[{x:0,name:'Pedras de brasa',hint:'Olhe a cratera! Saia da pedra marcada antes de a lava cair.'},
+    {x:1340,name:'A escada de basalto',hint:'As pedras sobem e descem. Escolha a hora de saltar.'},
+    {x:2700,name:'À beira da cratera',hint:'Na última pedra, pegue o frasco com lava!'}];
  }else{
   const coords=[[0,530,250],[350,500,120],[550,470,120],[750,500,120],[960,510,250],[1320,450,130],[1560,390,130],[1800,450,130],[2040,400,130],[2310,440,250],[2780,500,150],[3100,400,150],[3460,330,150],[3880,430,150],[4270,390,250],[4620,340,190],[4930,410,330]];
   platforms=coords.map(([x,y,w],i)=>P(x,y,w,{kind:[0,4,9,14,15,16].includes(i)?'moon':'bridge',checkpoint:[0,4,9,14].includes(i),group:i<4?0:i<9?1:2}));

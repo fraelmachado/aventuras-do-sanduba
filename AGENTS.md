@@ -34,8 +34,8 @@ Decisões de 2026-09-12:
 
 ## Arquitetura e regras de implementação
 
-- `worlds.js` descreve fases 2/3; a fase 1 permanece em `engine.js`.
-- `engine.js` é independente de DOM e expõe `create(level)` e `step(state,input,dt)` via CommonJS e navegador. Índices de mundo são 0, 1 e 2.
+- `worlds.js` descreve fases 2 a 4; a fase 1 permanece em `engine.js`.
+- `engine.js` é independente de DOM e expõe `create(level)` e `step(state,input,dt)` via CommonJS e navegador. Índices de mundo vão de 0 a 3.
 - `game.js` conecta a interface e usa atualização fixa de 1/120 s. `input.jump` é uma borda de pressão; `input.jumpHeld` é o estado sustentado. Não confundir os dois.
 - Preserve a limpeza de teclas ao pausar/perder foco e a captura de ponteiros. Um toque rápido deve sobreviver até o próximo passo de física.
 - `renderer.js` desenha sem controlar a física. A câmera vertical acompanha as fases novas; a física usa coordenadas do mundo, que podem ter Y negativo.
@@ -115,3 +115,9 @@ Substitui visualmente o lacinho por touquinha lilás, com estrela e pompom. `ass
 ## Nome do personagem
 
 O nome aprovado agora é **Sanduba**, e o título visível é **Sanduba nas Nuvens**. Os nomes técnicos legados (arquivo Sanduba nas Nuvens.html, imagens, identificadores JS e chave do localStorage) permanecem para preservar links, recursos e progresso. Não usar Sanduba em textos apresentados ao jogador.
+
+## Quarta fase — Vulcão das Brasas
+
+O fundo laranja é `assets/vulcao.png`. A rota usa pedras flutuantes, cinco foguinhos opcionais e o frasco com lava obrigatório. A fase usa salto variável, sem guarda-chuva ou touquinha. O frasco conclui por contato e substitui a caminha na animação de vitória. Internamente os foguinhos reutilizam `stars` na partida e no progresso salvo, e `bow` é nulo na partida. Preserve os saves das fases anteriores.
+
+A lava do vulcão usa o relógio da física em `lava.js`. `eruption-art.js` projeta a saída da cratera ao fundo e desenha o trecho perigoso nas mesmas coordenadas da colisão. Pausas congelam as duas partes. As pedras de checkpoint e a do frasco não são alvos. O HTML direto usa o mesmo código do jogo, com `data-entry="volcano"`.

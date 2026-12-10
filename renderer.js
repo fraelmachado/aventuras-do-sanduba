@@ -4,6 +4,7 @@ window.SandubaRenderer = function(canvas) {
   const c = canvas.getContext('2d');
   let width = 1100, height = 650, camera = 0, cameraY = 0, sprite = null, flight = null, sleeping = null, sleepBounds = null;
   const garden = new Image(), sky = new Image(), night = new Image(), source = new Image(), flightSource = new Image(), sleepSource = new Image(), capSource = new Image();
+  const volcano=new Image(), rock=new Image(), ember=new Image(), flask=new Image();
   function keyImage(image) {
         // Runtime color key for the intentionally green game sprite atlas.
         const atlas = document.createElement('canvas');
@@ -28,7 +29,7 @@ window.SandubaRenderer = function(canvas) {
       sleepBounds=[l,top,r-l+1,b-top+1];resolve();
     };sleepSource.onerror=resolve;sleepSource.src=SandubaAssets.sleep;}),
     new Promise(resolve=>{flightSource.onload=()=>{flight=keyImage(flightSource);resolve();};flightSource.onerror=resolve;flightSource.src=SandubaAssets.flight;}),
-    ...[[sky,SandubaAssets.sky],[night,SandubaAssets.night]].map(([im,src])=>new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src=src;})),
+    ...[[sky,SandubaAssets.sky],[night,SandubaAssets.night],[volcano,SandubaAssets.volcano],[rock,SandubaAssets.rock],[ember,SandubaAssets.ember],[flask,SandubaAssets.flask]].map(([im,src])=>new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src=src;})),
     new Promise(resolve => { garden.onload = resolve; garden.onerror = resolve; garden.src = SandubaAssets.garden; }),
     new Promise(resolve => {
       source.onload = () => {
@@ -89,17 +90,19 @@ window.SandubaRenderer = function(canvas) {
     for(let k=0;k<5;k++)ellipse(x+Math.cos(k*1.257)*5*size,y-22*size+Math.sin(k*1.257)*5*size,4*size,3*size,petal,k*1.257);
     ellipse(x,y-22*size,2.7*size,2.7*size,'#eebf55');
   }
+  function paintingFrame(home,t){
+    const dw=Math.max(width+180,height*1.5),dh=dw/1.5;
+    return {dw,dh,left:(width-dw)/2-(home?Math.sin(t*.05)*8:Math.sin(camera/2100)*65),top:(height-dh)*.35};
+  }
   function background(level,t,home) {
-    const picture=level===1?sky:level===2?night:garden;
+    const picture=level===1?sky:level===2?night:level===3?volcano:garden;
     if(picture.complete&&picture.naturalWidth) {
-      const dw=Math.max(width+180,height*1.5),dh=dw/1.5;
-      const drift=home?Math.sin(t*.05)*8:Math.sin(camera/2100)*65;
-      c.drawImage(picture,(width-dw)/2-drift,(height-dh)*.35,dw,dh);
+      const f=paintingFrame(home,t);c.drawImage(picture,f.left,f.top,f.dw,f.dh);
     } else {c.fillStyle='#d8e7c6';c.fillRect(0,0,width,height);}
 
     if(!home) {
       // Calm the distant painting so real platforms remain easy to identify.
-      const mist=c.createLinearGradient(0,80,0,650);mist.addColorStop(0,'#f4f6db10');mist.addColorStop(.5,level===2?'#13194618':level===1?'#ebf3ff28':'#f3f6d352');mist.addColorStop(1,'#1e6b670a');c.fillStyle=mist;c.fillRect(0,0,width,height);
+      const mist=c.createLinearGradient(0,80,0,650);mist.addColorStop(0,'#f4f6db10');mist.addColorStop(.5,level===3?'#ffc48712':level===2?'#13194618':level===1?'#ebf3ff28':'#f3f6d352');mist.addColorStop(1,'#1e6b670a');c.fillStyle=mist;c.fillRect(0,0,width,height);
     }
     for(let i=0;i<32;i++) {
       const x=((i*137-camera*.15+t*(4+i%3))%(width+60)+width+60)%(width+60)-30;
@@ -143,7 +146,13 @@ window.SandubaRenderer = function(canvas) {
     const gone=q.gone>0;
     c.save();
     if(gone)c.globalAlpha=.15;
-    if(q.kind==='bridge') {
+    if(q.kind==='basalt') {
+      if(rock.naturalWidth){
+        const h=56+(index*11)%23;
+        c.save();c.translate(index%2?x+q.w:x,y-h*.055);c.scale(index%2?-1:1,1);
+        c.drawImage(rock,0,0,q.w,h);c.restore();
+      }
+    }else if(q.kind==='bridge') {
       const time=state.bridgeTimers[q.group],on=time>0;
       c.globalAlpha=on?(time<2?.7+Math.sin(t*12)*.25:1):.18;
       c.shadowColor='#ffdf85';c.shadowBlur=on?17:0;
@@ -190,7 +199,7 @@ window.SandubaRenderer = function(canvas) {
     if(settle<1||!sleeping){
       c.save();c.globalAlpha=1-settle;
       c.translate(px,y-approach*38);c.rotate(-settle*.8);
-      pig(0,0,87*(1-settle*.22),t,{walking:a<.8,hasBow:state.bow.taken});c.restore();
+      pig(0,0,87*(1-settle*.22),t,{walking:a<.8,hasBow:!!state.bow?.taken});c.restore();
     }
     if(sleeping&&settle>0){
       const h=84*sleepBounds[3]/sleepBounds[2], breath=Math.sin(a*2.4)*.55;
@@ -228,22 +237,41 @@ window.SandubaRenderer = function(canvas) {
     for(const s of state.stars)if(!s.taken) {
       const x=s.x-camera,y=s.y+Math.sin(t*3+s.x)*4;
       if(x< -30||x>width+30)continue;
+      if(state.level===3){
+        if(ember.naturalWidth)c.drawImage(ember,x-18,y-23,36,45);
+        continue;
+      }
       c.shadowColor='#ffe396';c.shadowBlur=18;star(x,y,17,'#ba813d',-.05);star(x,y-2,15,'#ffda78',-.05);c.shadowBlur=0;star(x-2,y-4,8,'#fff0b6',-.05);
       ellipse(x-6,y-8,2,2,'#fff9e8');
     }
-    if(!state.bow.taken) {const b=state.bow;c.shadowColor='#dbc4f5';c.shadowBlur=15;nightcap(b.x-camera,b.y+17+Math.sin(t*3)*4,54);c.shadowBlur=0;}
-    bed(state.goal.x-camera,state.goal.y);
+    if(state.bow&&!state.bow.taken) {const b=state.bow;c.shadowColor='#dbc4f5';c.shadowBlur=15;nightcap(b.x-camera,b.y+17+Math.sin(t*3)*4,54);c.shadowBlur=0;}
+    if(state.level===3){
+      if(!state.complete&&flask.naturalWidth){
+        const x=state.goal.x-camera,y=state.goal.y-38+Math.sin(t*2)*3;
+        star(x+27,y-21,4+Math.sin(t*3),'#fff4bf');
+        c.drawImage(flask,x-26,y-31,52,62);
+      }
+    }else bed(state.goal.x-camera,state.goal.y);
     if(state.level===0) {
       sign(165,405,'Segure para um salto maior ↑');
       sign(2040,330,'As folhas levam você ↔');
       sign(4070,320,'Nuvem dourada? Não demore!');
     }
+    if(state.lava?.shot&&!state.complete){
+      const f=paintingFrame(false,t);
+      SandubaEruptionArt(c,state.lava.shot,{camera,cameraY,mouthX:f.left+f.dw*.605,mouthY:f.top+f.dh*.315});
+    }
     const p=state.player;
-    if(state.endingTime!==undefined)bedtime(state,t);else {
+    if(state.endingTime!==undefined&&state.level!==3)bedtime(state,t);else {
     // Fade back in after a rescue; physics already moved Sanduba to the flag.
     c.globalAlpha=state.rescueAt===undefined?1:Math.min(1,(t-state.rescueAt)/.55);
-    pig(p.x+p.w/2-camera,p.y+p.h,87,t,{walking:Math.abs(p.vx)>30&&p.grounded,air:!p.grounded,face:p.face,hasBow:state.bow.taken,land:p.landTimer||0,gliding:p.gliding});
+    pig(p.x+p.w/2-camera,p.y+p.h,87,t,{walking:Math.abs(p.vx)>30&&p.grounded,air:!p.grounded,face:p.face,hasBow:!!state.bow?.taken,land:p.landTimer||0,gliding:p.gliding});
     c.globalAlpha=1;
+    if(state.level===3&&state.complete&&flask.naturalWidth){
+      const x=p.x+p.w/2-camera+31,y=p.y-18-Math.min(1,state.endingTime||0)*14;
+      c.drawImage(flask,x-16,y-22,32,40);
+      for(let i=0;i<5;i++){const a=t*.7+i*1.257;star(x+Math.cos(a)*29,y+Math.sin(a)*25,3,'#fff3ae',a);}
+    }
     }
     for(const a of particles){c.globalAlpha=Math.max(0,a.life);star(a.x-camera,a.y,a.life*5,a.color,a.life*2);}c.globalAlpha=1;c.restore();
     if(state.complete&&state.level===2){

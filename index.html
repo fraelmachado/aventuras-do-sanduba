@@ -8,10 +8,10 @@
  <div id="play-area"><section class="game" aria-label="Sanduba nas Nuvens">
  <canvas id="world" width="1100" height="650" aria-label="Jogo de plataforma. Use as setas para andar e espaço para pular."></canvas>
  <div id="home" class="screen home">
-   <div class="intro"><span class="tag">TRÊS MUNDOS, UMA GRANDE AMIZADE</span><h1>Sanduba<br>nas <em>Nuvens</em><span class="title-star">✦</span></h1><p>Pule pelo jardim. Flutue nas nuvens.<br>Acenda as estrelas.<br>Uma aventura até o aconchego.</p><button id="start" class="primary">Entrar no jardim <span>→</span></button><button id="sound-home" class="secondary sound-home">♫ Ligar a música</button><div class="home-hint">Explore, tente de novo, descubra seu caminho.</div></div>
+   <div class="intro"><span class="tag">QUATRO MUNDOS, UMA GRANDE AMIZADE</span><h1>Sanduba<br>nas <em>Nuvens</em><span class="title-star">✦</span></h1><p>Pule pelo jardim. Flutue nas nuvens.<br>Acenda as estrelas e explore o vulcão.</p><button id="start" class="primary">Entrar no jardim <span>→</span></button><button id="sound-home" class="secondary sound-home">♫ Ligar a música</button><div class="home-hint">Explore, tente de novo, descubra seu caminho.</div></div>
    <div class="hello">Oi! Eu sou o Sanduba <span>♡</span></div><span class="hero-caption">FOFINHO. CURIOSO. PRONTO PARA EXPLORAR.</span>
  </div>
- <div id="hud" hidden><div class="level-label"><small id="level-number">MUNDO 01 / 03</small><strong id="level-name"></strong></div><div class="hud-right"><span id="counter" aria-label="Estrelas coletadas">★ 0 / 5</span><span id="bow-status" title="Touquinha escondida" aria-label="Touquinha escondida"><img src="assets/touquinha.svg" alt="" width="28" height="24"></span><button id="sound" aria-label="Ativar som" title="Ativar som">♫</button><button id="fullscreen" aria-label="Tela cheia" title="Tela cheia">⛶</button><button id="pause" aria-label="Pausar" title="Pausar">Ⅱ</button></div><div id="mechanic"></div><div id="progress"><i></i></div></div>
+ <div id="hud" hidden><div class="level-label"><small id="level-number">MUNDO 01 / 04</small><strong id="level-name"></strong></div><div class="hud-right"><span id="counter" aria-label="Estrelas coletadas">★ 0 / 5</span><span id="bow-status" title="Touquinha escondida" aria-label="Touquinha escondida"><img src="assets/touquinha.svg" alt="" width="28" height="24"></span><button id="sound" aria-label="Ativar som" title="Ativar som">♫</button><button id="fullscreen" aria-label="Tela cheia" title="Tela cheia">⛶</button><button id="pause" aria-label="Pausar" title="Pausar">Ⅱ</button></div><div id="mechanic"></div><div id="progress"><i></i></div></div>
  <div id="modal" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden><div class="modal-card"><span id="modal-icon">☁</span><p class="tag" id="modal-tag"></p><h2 id="modal-title"></h2><p id="modal-copy"></p><button class="primary" id="continue"></button><button class="secondary" id="replay" hidden>Explorar esta fase outra vez</button><button class="secondary" id="home-button">Voltar ao início</button></div></div>
  <div id="toast" role="status"></div>
  </section>
@@ -22,8 +22,9 @@
  <button id="world-garden"><span class="world-num">01</span><span><strong>Jardim dos Pulos</strong><small>Saltos, folhas e descobertas</small><em class="world-stars" id="stars-0"></em></span><span class="world-art">✿</span></button>
  <button id="world-sky"><span class="world-num">02</span><span><strong>Nuvens de Algodão</strong><small>Abra as asas do guarda-chuva</small><em class="world-stars" id="stars-1"></em></span><span class="world-art">☂</span></button>
  <button id="world-night"><span class="world-num">03</span><span><strong>Céu Estrelado</strong><small>Acenda o caminho de casa</small><em class="world-stars" id="stars-2"></em></span><span class="world-art">☾</span></button>
+ <button id="world-volcano"><span class="world-num">04</span><span><strong>Vulcão das Brasas</strong><small>Encontre o frasco com lava</small><em class="world-stars" id="stars-3"></em></span><span class="world-art">🌋</span></button>
  </div>
  <footer>Um mundo pequenininho, uma amizade gigante. <span>♡</span></footer>
 </main>
-<script src="assets.js"></script><script src="renderer.js"></script><script src="worlds.js"></script><script src="engine.js"></script><script src="music.js"></script><script src="game.js"></script>
+<script src="assets.js"></script><script src="lava.js"></script><script src="eruption-art.js"></script><script src="renderer.js"></script><script src="worlds.js"></script><script src="engine.js"></script><script src="music.js"></script><script src="game.js"></script>
 </body></html>

@@ -1,4 +1,4 @@
-# Sanduba nas Nuvens — três aventuras
+# Sanduba nas Nuvens — quatro aventuras
 
 Abra **Sanduba nas Nuvens.html** no navegador. Tudo está incorporado: funciona offline e sem instalar dependências. Também é possível abrir `index.html`, mantendo os outros arquivos na mesma pasta.
 
@@ -25,7 +25,9 @@ Na tela inicial há também o botão **♫ Ligar a música**, ao lado de "Entrar
 
 **Céu Estrelado:** cenário noturno próprio, ilhas lunares, três sininhos e pontes de constelações que aparecem por tempo limitado. O último trecho combina vento e guarda-chuva. A chegada à caminha tem uma chuva de estrelas.
 
-Cada mundo tem três trechos, cinco estrelas e uma touquinha opcional. As bandeirinhas marcam o ponto de retorno após uma queda — Sanduba reaparece devagarinho, com uma nuvenzinha. Tentativas ilimitadas.
+**Vulcão das Brasas** — Pule entre as pedras flutuantes e pegue o frasco com lava na última pedra. Há cinco foguinhos opcionais, um deles bem alto sobre a segunda bandeirinha.
+
+Cada mundo tem três trechos. Os três primeiros têm cinco estrelas e uma touquinha opcional. As bandeirinhas marcam o ponto de retorno após uma queda — Sanduba reaparece devagarinho, com uma nuvenzinha. Tentativas ilimitadas.
 
 Quatro estrelas ficam no caminho. **A quinta é escondida e pede vontade de explorar:** no jardim, ela flutua alto e só o pulo segurado alcança; nas nuvens e na noite, ela fica no alto de uma corrente de ar, e é preciso abrir o guarda-chuva e deixar o vento levar.
 
@@ -33,13 +35,13 @@ Quatro estrelas ficam no caminho. **A quinta é escondida e pede vontade de expl
 
 HTML5, CSS, JavaScript, Canvas e Web Audio puros, sem framework ou biblioteca externa.
 
-- `worlds.js`: desenho das fases 2 e 3.
+- `worlds.js`: desenho das fases 2 a 4.
 - `engine.js`: física, primeira fase, itens, vento e sininhos.
 - `renderer.js`: cenários, personagem, guarda-chuva e efeitos.
 - `game.js`: controles e interface.
-- `assets/`: quatro imagens e registro dos prompts de geração.
+- `assets/`: artes fonte e registro dos prompts de geração.
 - `assets.js`: cópias incorporadas das imagens para uso offline.
-- `build.py`: regenera os assets incorporados e o HTML único após editar os arquivos separados. Precisa do `cwebp` (`brew install webp`), que converte as artes e deixa o HTML em cerca de 2,4 MB. Execute `python3 build.py`. ZIP opcional: `python3 build.py --zip /caminho/Sanduba.zip`.
+- `build.py`: regenera os assets incorporados e o HTML único após editar os arquivos separados. Precisa do `cwebp` (`brew install webp`), que converte as artes e deixa o HTML em cerca de 2,8 MB. Execute `python3 build.py`. ZIP opcional: `python3 build.py --zip /caminho/Sanduba.zip`.
 
 Verificação com Node: `node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs`.
 As artes foram criadas pela ferramenta imagegen integrada. O personagem usa a pelúcia enviada como referência. A primeira fase não recebeu alterações de geometria ou dificuldade nesta revisão.
@@ -48,3 +50,5 @@ As artes foram criadas pela ferramenta imagegen integrada. O personagem usa a pe
 ## Touquinha de dormir
 
 A touquinha lilás com estrela e pompom substitui o lacinho como item opcional. Ao coletá-la, Sanduba a usa ao andar, pular, planar e dormir naquela fase. O melhor resultado continua salvo, mas ele só veste a touquinha após encontrá-la na partida atual. A arte vetorial está em `assets/touquinha.svg` e é incorporada ao HTML offline. Conquistas antigas do lacinho passam a aparecer como touquinhas.
+
+No vulcão, procure o anel que aparece sobre a pedra antes do disparo. Espere em outra pedra ou atravesse antes que a lava chegue. Se ela encostar em Sanduba, ele reaparece na última bandeirinha com os foguinhos que já pegou.

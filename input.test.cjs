@@ -83,3 +83,21 @@ test('nightcap messages replace the ribbon and wearing resets in each world',()=
  finish(h);assert.ok(h.nodes['modal-copy'].textContent.includes('touquinha encontrada'));
  h.nodes.continue.onclick();assert.equal(h.state.bow.taken,false);h.tick();assert.ok(h.nodes['bow-status'].title.includes('touquinha'));
 });
+
+test('night leads to volcano, flask saves ember count and replay resets the flask',()=>{
+ const h=harness();h.nodes['world-night'].onclick();finish(h);h.nodes.continue.onclick();
+ assert.equal(h.state.level,3);assert.match(h.nodes['touch-tip'].innerHTML,/SALTO/);
+ h.state.stars[1].taken=true;finish(h);assert.match(h.nodes['modal-title'].textContent,/Frasco/);
+ assert.match(h.nodes['modal-copy'].textContent,/1 de 5 foguinhos/);
+ assert.match(h.nodes['stars-3'].textContent,/1 \/ 5/);
+ h.nodes.replay.onclick();assert.equal(h.state.level,3);assert.equal(h.state.complete,false);
+ h.nodes['home-button'].onclick();h.nodes['world-volcano'].onclick();assert.equal(h.state.level,3);
+ finish(h);assert.equal(h.nodes['stars-3'].textContent,'🔥 1 / 5');h.nodes.continue.onclick();assert.equal(h.state.level,0);
+});
+
+test('pause freezes the eruption and its warning resumes at the same instant',()=>{
+ const h=harness();h.nodes['world-volcano'].onclick();h.tick(120);
+ const b=h.state.lava.shot;assert.ok(b);
+ h.nodes.pause.onclick();const age=b.age;h.tick(360);assert.equal(b.age,age);
+ h.nodes.continue.onclick();h.tick(10);assert.ok(b.age>age);
+});

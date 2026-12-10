@@ -36,8 +36,9 @@ No celular, use um navegador que execute HTML local ou uma hospedagem. A prévia
 | 1. Jardim dos Pulos | Cenário ilustrado, saltos variáveis, folhas móveis, cogumelo de impulso e nuvens que desaparecem. O usuário aprovou esta fase. |
 | 2. Nuvens de Algodão | Cenário próprio com moinhos e ilhas; guarda-chuva, vãos largos, correntes ascendentes, câmera vertical e touquinha em uma ilha elevada. |
 | 3. Céu Estrelado | Céu noturno próprio, sininhos, pontes luminosas temporárias, vento, guarda-chuva e chegada à caminha com chuva de estrelas. |
+| 4. Vulcão das Brasas | Vulcão em erupção, pedras de basalto que oscilam e cinco foguinhos opcionais. Toque no frasco de lava para concluir. |
 
-Cada mundo tem três trechos, cinco estrelas e uma touquinha opcional. Bandeirinhas marcam os pontos de retorno. Não há limite de tentativas.
+Cada mundo tem três trechos. Os três primeiros têm cinco estrelas e uma touquinha opcional. Bandeirinhas marcam os pontos de retorno. Não há limite de tentativas.
 
 Quatro das cinco estrelas ficam no caminho principal; a quinta é uma escolha do jogador. No jardim ela flutua alto sobre a plataforma 7 e só o salto segurado alcança — um toque passa por baixo. Nas nuvens e na noite ela fica no alto de uma corrente de ar e exige pairar com o guarda-chuva. As posições são `{i,dx,dy}` em `starIndices` (jardim `{i:7,dy:-110}`, nuvens `{i:6,dx:-185,dy:-125}`, noite `{i:11,dx:-153,dy:-145}`).
 
@@ -57,11 +58,11 @@ A primeira versão tinha gráficos geométricos e fases repetitivas. Após feedb
 | --- | --- |
 | `index.html` | Estrutura da interface e ordem de carregamento dos scripts. |
 | `style.css` | Layout responsivo, menus e tela cheia. |
-| `worlds.js` | Descrição das fases 2 e 3, ventos, sinos e pontes. |
+| `worlds.js` | Descrição das fases 2 a 4, ventos, sinos, pontes e pedras flutuantes. |
 | `engine.js` | Física, fase 1, colisões, itens, checkpoints e mecânicas. |
 | `renderer.js` | Canvas, câmera, sprites, guarda-chuva, cenários e efeitos. |
 | `game.js` | Controles, estados da interface, som, progresso salvo e loop de atualização. |
-| `music.js` | Três trilhas originais sintetizadas em Web Audio. |
+| `music.js` | Quatro trilhas originais sintetizadas em Web Audio. |
 | `assets/` | Imagens originais, prompts e referência da pelúcia quando disponível. |
 | `assets.js` | **Gerado:** imagens incorporadas como data URLs. |
 | `Sanduba nas Nuvens.html` | **Gerado:** versão independente para jogar offline. |
@@ -87,11 +88,11 @@ python3 build.py --zip ./Sanduba-nas-Nuvens.zip
 
 Edite os arquivos separados e depois execute o gerador. Não edite manualmente `assets.js` nem `Sanduba nas Nuvens.html`: serão sobrescritos.
 
-`build.py` converte as seis artes para WebP com `cwebp` antes de incorporá-las: cenários com perda (`-q 82`) e sprites de fundo verde em alta qualidade (`-q 96 -sharp_yuv`), para que a remoção de cor em runtime não deixe franjas. Isso levou o HTML offline de 18,4 MB para 2,4 MB, e o gerador aborta se passar de 4 MB. Se algum sprite mostrar franja verde, troque a qualidade daquela imagem por `'lossless'` em `IMAGES`.
+`build.py` converte as sete artes em bitmap para WebP com `cwebp` antes de incorporá-las: cenários com perda (`-q 82`) e sprites de fundo verde em alta qualidade (`-q 96 -sharp_yuv`), para que a remoção de cor em runtime não deixe franjas. Isso levou o HTML offline de 18,4 MB para 2,4 MB, e o gerador aborta se passar de 4 MB. Se algum sprite mostrar franja verde, troque a qualidade daquela imagem por `'lossless'` em `IMAGES`.
 
 O ZIP contém apenas `Sanduba nas Nuvens.html` e `LEIA-ME.md` — o que alguém precisa para jogar. Fontes, testes e artes de referência ficam só na pasta.
 
-Última validação registrada: **56 testes passando**, incluindo travessias a 30/60/120 FPS, touquinhas, controles, pausa, seleção direta dos mundos, resultado final, progresso salvo, preferência de som, estrelas fora do caminho e registro de quedas. Também houve conferência visual em navegador, incluindo layout móvel simulado. A física do jardim foi comparada à versão anterior em 15.000 passos e permaneceu idêntica. Isso não substitui testes de diversão com a criança ou testes em aparelhos físicos.
+Validação anterior das três primeiras fases: **56 testes passando**, incluindo travessias a 30/60/120 FPS, touquinhas, controles, pausa, seleção direta dos mundos, resultado final, progresso salvo, preferência de som, estrelas fora do caminho e registro de quedas. Também houve conferência visual em navegador, incluindo layout móvel simulado. A física do jardim foi comparada à versão anterior em 15.000 passos e permaneceu idêntica. Isso não substitui testes de diversão com a criança ou testes em aparelhos físicos.
 
 ## Artes e limitações conhecidas
 
@@ -118,7 +119,7 @@ O atlas `assets/sanduba-poses.png` é a referência de cor da pelúcia: rosa cla
 
 ## Música de fundo
 
-Três composições originais sintetizadas em `music.js`, sem downloads nem dependências: **Passeio entre flores** (jardim, 80 BPM), **Valsa de algodão** (nuvens, 66 BPM) e **Boa noite, Sanduba** (estrelas, 54 BPM). Melodias suaves com acompanhamento de acordes, em ciclos de 32 tempos. O botão ♫ ativa música e efeitos. Pausa, ajuda, resultado e saída da partida silenciam a trilha; retomar continua a sequência e trocar de mundo seleciona outra composição. O som começa desligado e requer um toque no botão do jogador.
+Quatro composições originais sintetizadas em `music.js`, sem downloads nem dependências: **Passeio entre flores** (jardim, 80 BPM), **Valsa de algodão** (nuvens, 66 BPM), **Boa noite, Sanduba** (estrelas, 54 BPM) e **Passos de brasa** (vulcão, 78 BPM). Melodias suaves com acompanhamento de acordes, em ciclos de 32 tempos. O botão ♫ ativa música e efeitos. Pausa, ajuda, resultado e saída da partida silenciam a trilha; retomar continua a sequência e trocar de mundo seleciona outra composição. O som começa desligado e requer um toque no botão do jogador.
 
 `music.test.cjs` verifica composições distintas, agendamento sem duplicação, interrupção e troca de mundo. A qualidade musical pode ser refinada com feedback de escuta.
 
@@ -136,3 +137,9 @@ A vitória inicia o modo `ending` por 4,2 segundos antes do resultado. `state.en
 ## Touquinha de dormir
 
 A touquinha lilás com estrela e pompom substitui o lacinho como item opcional. Ao coletá-la, Sanduba a usa ao andar, pular, planar e dormir naquela fase. O melhor resultado continua salvo, mas ele só veste a touquinha após encontrá-la na partida atual. A arte vetorial está em `assets/touquinha.svg` e é incorporada ao HTML offline. Conquistas antigas do lacinho passam a aparecer como touquinhas.
+
+## Vulcão das Brasas
+
+O quarto cartão abre direto na fase. As dezesseis pedras formam três trechos com bandeirinhas. Sete oscilam e carregam o personagem. Use o salto variável para atravessar. Um dos cinco foguinhos fica acima da segunda bandeirinha. A conclusão acontece ao tocar o frasco, mesmo sem coletar foguinhos. O cartão guarda a melhor contagem. Não há touquinha nem guarda-chuva no vulcão.
+
+A cratera lança lava sobre as pedras da trilha. A marca aparece 1,05 s antes do disparo, e a bola leva 1,25 s para chegar. A trajetória é fixada ao surgir o aviso. Contato com a bola ou o centro do impacto devolve Sanduba à última bandeirinha e preserva os foguinhos. As bandeiras são refúgios seguros. Para gerar também a versão que entra direto na fase, use `python3 build.py --volcano-preview Vulcao-das-Brasas.html`.

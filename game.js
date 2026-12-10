@@ -15,7 +15,7 @@
   function load(){try{return {worlds:[],sound:false,...JSON.parse(localStorage.getItem(STORAGE)||localStorage.getItem('pudim-nas-nuvens')||'{}')};}catch{return {worlds:[],sound:false};}}
   function save(){try{localStorage.setItem(STORAGE,JSON.stringify(saved));}catch{}}
   const saved=load();
-  function cards(){for(let i=0;i<3;i++){const w=saved.worlds[i];$('stars-'+i).textContent=w?'★'.repeat(w.stars)+'☆'.repeat(5-w.stars)+(w.bow?' · Touquinha':''):'';}}
+  function cards(){for(let i=0;i<4;i++){const w=saved.worlds[i];$('stars-'+i).textContent=w?i===3?`🔥 ${w.stars} / 5`:'★'.repeat(w.stars)+'☆'.repeat(5-w.stars)+(w.bow?' · Touquinha':''):'';}}
 
   function ensureAudio() {
     audio ||= new (window.AudioContext||window.webkitAudioContext)();
@@ -25,10 +25,11 @@
     muted=!on;saved.sound=on;save();
     $('sound').textContent=on?'♪':'♫';$('sound-home').textContent=on?'♪ Desligar a música':'♫ Ligar a música';
     for(const b of [$('sound'),$('sound-home')]){b.setAttribute('aria-label',on?'Desativar som':'Ativar som');b.title=on?'Desativar som':'Ativar som';b.classList.toggle('enabled',on);}
+    if(!silent&&on)try{ensureAudio();}catch{muted=true;}
     if(!silent)tone('star');syncMusic();
   }
   function tone(type) {
-    if(muted || type==='land' || type==='section')return;
+    if(muted || !audio || type==='land' || type==='section')return;
     try {
       ensureAudio();
       const notes = {win:[523,659,784,1047],star:[880,1175],bow:[659,880,1047],spring:[330,660],bell:[659,880,1318],checkpoint:[523,784],rescue:[330,392],jump:[350]}[type]||[];
@@ -40,6 +41,13 @@
         o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+.26);
       });
     }catch{muted=true;}
+  }
+  function rumble(launch){
+    if(muted||!audio)return;
+    const at=audio.currentTime,o=audio.createOscillator(),g=audio.createGain(),length=launch?.38:.19;
+    o.type='triangle';o.frequency.setValueAtTime(launch?152:102,at);o.frequency.exponentialRampToValueAtTime(44,at+length);
+    g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.085,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+length);
+    o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+length+.02);
   }
   function notify(text,duration=4.5) {
     $('toast').textContent=text;$('toast').classList.add('show');toastUntil=clock+duration;
@@ -56,22 +64,24 @@
   function hud() {
     if(!state)return;
     const section=state.sections?.[state.activeSection||0];
-    $('level-number').textContent=`${['JARDIM','NUVENS','ESTRELAS'][state.level]} · TRECHO ${(state.activeSection||0)+1} / 3`;
+    $('level-number').textContent=`${['JARDIM','NUVENS','ESTRELAS','VULCÃO'][state.level]} · TRECHO ${(state.activeSection||0)+1} / 3`;
     const lit=Math.max(...state.bridgeTimers);
-    $('mechanic').textContent=state.level===0?'':state.level===1?(state.player.gliding?'☂ Guarda-chuva aberto · solte para descer':'☂ Segure Pular no ar para planar'):lit>0?`♫ Pontes acesas · ${lit.toFixed(1)} s`:'♫ Encoste no sininho para revelar a ponte';
+    $('mechanic').textContent=state.level===3?(state.lava.shot?'Lava! Evite a pedra marcada':'Pegue o frasco com lava'):state.level===0?'':state.level===1?(state.player.gliding?'☂ Guarda-chuva aberto · solte para descer':'☂ Segure Pular no ar para planar'):lit>0?`♫ Pontes acesas · ${lit.toFixed(1)} s`:'♫ Encoste no sininho para revelar a ponte';
     $('level-name').textContent=section?.name||state.name;
-    $('counter').textContent=`★ ${state.stars.filter(s=>s.taken).length} / 5`;
-    $('bow-status').classList.toggle('found',state.bow.taken);
-    $('bow-status').title=state.bow.taken?'Touquinha encontrada!':'Uma touquinha espera no caminho mais alto';
+    $('counter').textContent=`${state.level===3?'🔥':'★'} ${state.stars.filter(s=>s.taken).length} / 5`;
+    $('counter').setAttribute('aria-label',state.level===3?'Foguinhos coletados':'Estrelas coletadas');
+    $('bow-status').hidden=!state.bow;
+    $('bow-status').classList.toggle('found',!!state.bow?.taken);
+    $('bow-status').title=!!state.bow?.taken?'Touquinha encontrada!':'Uma touquinha espera no caminho mais alto';
     $('bow-status').setAttribute('aria-label',$('bow-status').title);
     $('progress').firstElementChild.style.width=Math.min(100,state.player.x/(state.width||2440)*100)+'%';
   }
-  function start(level=0) {
+  function start(level=0,fromGesture=true) {
     state=SandubaEngine.create(level);document.body.dataset.world=String(level+1);mode='playing';clearKeys();particles=[];
-    if(!muted)try{ensureAudio();}catch{muted=true;}
+    if(fromGesture&&!muted)try{ensureAudio();}catch{muted=true;}
     $('home').hidden=true;$('modal').hidden=true;$('help').disabled=false;$('hud').hidden=false;$('touch').hidden=false;
     document.body.classList.add('playing');renderer.resize();hud();
-    $('touch-tip').innerHTML=level===0?'TOQUE: SALTO CURTO<br>SEGURE: SALTO ALTO':'SEGURE NO AR: PLANAR<br>SOLTE: DESCER';
+    $('touch-tip').innerHTML=(level===0||level===3)?'TOQUE: SALTO CURTO<br>SEGURE: SALTO ALTO':'SEGURE NO AR: PLANAR<br>SOLTE: DESCER';
     notify(state.sections[0].hint,6);
     $('pause').focus({preventScroll:true});
   }
@@ -95,38 +105,44 @@
   }
   function complete() {
     mode='result';const n=state.stars.filter(s=>s.taken).length;
-    results[state.level]={stars:n,bow:state.bow.taken};
+    results[state.level]={stars:n,bow:!!state.bow?.taken};
     const best=saved.worlds[state.level]||{stars:0,bow:false};
-    saved.worlds[state.level]={stars:Math.max(best.stars,n),bow:best.bow||state.bow.taken};save();cards();
-    const end=state.level===2;
-    modal(end?'Bons sonhos, Sanduba!':state.level===0?'O jardim é seu!':'Que salto bonito!',
-      end?`Você levou Sanduba até a caminha!\n${results.reduce((a,r)=>a+(r?.stars||0),0)} estrelas encontradas nesta aventura.\nUma amizade cheia de histórias. ♡`:
-      `${n} de 5 estrelas · ${state.bow.taken?'touquinha encontrada!':'a touquinha ainda espera por você.'}\n${state.level===0?'Você atravessou a clareira, o lago e as nuvens!':'Você aprendeu a voar com o vento!'}\n${n===5&&state.bow.taken?'Todas as descobertas desta fase são suas.':'Você pode voltar para descobrir outros caminhos.'}`,
-      end?'Começar outra aventura':(state.level===0?'Voar pelas nuvens →':'Acender as estrelas →'),()=>{if(end)results=[];start(end?0:state.level+1);},end?'☾':'✦',end?'UM FINAL CHEIO DE ACONCHEGO':'AVENTURA CONCLUÍDA');
+    saved.worlds[state.level]={stars:Math.max(best.stars,n),bow:best.bow||!!state.bow?.taken};save();cards();
+    if(state.level===3){
+      modal('Frasco de lava encontrado!',`Você atravessou a cratera e pegou o frasco com lava.\n${n} de 5 foguinhos coletados.`,
+        'Começar outra aventura',()=>{results=[];start(0);},'🌋','VULCÃO CONCLUÍDO');return;
+    }
+    const night=state.level===2;
+    modal(night?'Bons sonhos, Sanduba!':state.level===0?'O jardim é seu!':'Que salto bonito!',
+      night?`Você levou Sanduba até a caminha!\n${results.reduce((a,r)=>a+(r?.stars||0),0)} estrelas encontradas nesta aventura.\nUma amizade cheia de histórias. ♡`:
+      `${n} de 5 estrelas · ${!!state.bow?.taken?'touquinha encontrada!':'a touquinha ainda espera por você.'}\n${state.level===0?'Você atravessou a clareira, o lago e as nuvens!':'Você aprendeu a voar com o vento!'}\n${n===5&&!!state.bow?.taken?'Todas as descobertas desta fase são suas.':'Você pode voltar para descobrir outros caminhos.'}`,
+      night?'Explorar o vulcão →':(state.level===0?'Voar pelas nuvens →':'Acender as estrelas →'),()=>start(state.level+1),night?'☾':'✦',night?'UM FINAL CHEIO DE ACONCHEGO':'AVENTURA CONCLUÍDA');
   }
   function events() {
     for(const event of state.events) {
       tone(event);
+      if(event==='eruption'||event==='lavaImpact')rumble(event==='eruption');
       if(event==='bell')notify('As estrelas acenderam! Siga até a próxima ilha.',3);
       if(event==='rescue'){
         console.info('queda',{mundo:state.level+1,trecho:state.activeSection+1,x:state.lastFall.x});
-        state.rescueAt=clock;notify('De volta à bandeirinha. Você consegue! ♡',3);
+        state.rescueAt=clock;notify(state.events.includes('lavaHit')?'A lava pegou! De volta à bandeirinha.':'De volta à bandeirinha. Você consegue! ♡',3);
         const p=state.player;
         for(let i=0;i<12;i++)particles.push({x:p.x+p.w/2+Math.cos(i*.52)*26,y:p.y+p.h/2+Math.sin(i*.52)*20,vx:Math.cos(i*.52)*30,vy:-25+Math.sin(i*.52)*20,life:.7,color:'#fffaf0'});
       }
       if(event==='checkpoint')notify('Bandeirinha acesa! Agora você volta para cá.',3);
-      if(event==='section')notify(state.sections?.[state.activeSection]?.hint||'Um novo caminho!',5);
+      if(event==='section'&&!state.events.includes('rescue'))notify(state.sections?.[state.activeSection]?.hint||'Um novo caminho!',5);
       if(event==='bow')notify('O caminho secreto guardava a touquinha! ♡');
       if(['star','bow','checkpoint','land','spring'].includes(event)) {
         const p=state.player,amount=event==='land'?5:14;
         for(let i=0;i<amount;i++)particles.push({x:p.x+p.w/2,y:p.y+(event==='land'?p.h:20),vx:Math.cos(i*2.4)*60,vy:Math.sin(i*2.4)*60-20,life:event==='land'?.4:1,color:event==='bow'?'#c4a9e0':event==='land'?'#e3e0b8':'#f4d391'});
       }
-      if(event==='win'){state.endingTime=0;mode='ending';clearKeys();notify('Hora de um descanso, Sanduba…',4);}
+      if(event==='win'){state.endingTime=0;mode='ending';clearKeys();notify(state.level===3?'Você pegou o frasco com lava!':'Hora de um descanso, Sanduba…',4);}
     }
   }
   $('start').onclick=()=>{results=[];start();};
   $('world-garden').onclick=()=>{results=[];start(0);};
   $('world-sky').onclick=()=>{results=[];start(1);};
+  $('world-volcano').onclick=()=>{results=[];start(3);};
   $('world-night').onclick=()=>{results=[];start(2);};
   $('continue').onclick=()=>modalAction?.();$('home-button').onclick=home;$('pause').onclick=pause;
   $('replay').onclick=()=>start(state.level);
@@ -138,7 +154,7 @@
   $('help').onclick=()=>{
     const previous=mode;mode='help';
     modal('Aprenda os pequenos truques',
-      '← → ou A / D para andar. Espaço, ↑ ou W para pular.\nJardim: toque para um salto curto; segure para pular alto.\nNuvens e estrelas: segure no ar para abrir o guarda-chuva; solte para descer. As correntes de ar levam você para cima.\nNoite: encoste nos sininhos para acender pontes temporárias. Afaste-se e volte para tocar de novo.\nBandeirinhas são pontos de retorno. Estrelas e touquinhas são opcionais.',
+      '← → ou A / D para andar. Espaço, ↑ ou W para pular.\nJardim: toque para um salto curto; segure para pular alto.\nNuvens e estrelas: segure no ar para abrir o guarda-chuva; solte para descer. As correntes de ar levam você para cima.\nNoite: encoste nos sininhos para acender pontes temporárias. Afaste-se e volte para tocar de novo.\nVulcão: a marca na pedra avisa onde a lava vai cair. Se ela tocar em você, volte à bandeirinha. Os foguinhos são opcionais. Pegue o frasco com lava para passar.\nBandeirinhas são pontos de retorno. Estrelas e touquinhas são opcionais.',
       'Vamos lá!',()=>{mode=previous;$('modal').hidden=true;$('help').disabled=false;(mode==='home'?$('start'):$('pause')).focus({preventScroll:true});});
   };
   const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
@@ -183,5 +199,10 @@
   cards();
   $('start').disabled=true;$('start').textContent='Preparando o jardim…';
   renderer.ready.then(()=>{$('start').disabled=false;$('start').innerHTML='Entrar no jardim <span>→</span>';});
+  if(document.body.dataset.entry==='volcano'){
+    const unlock=()=>{if(!muted&&!audio)try{ensureAudio();}catch{}};
+    addEventListener('pointerdown',unlock,{once:true});addEventListener('keydown',unlock,{once:true});
+    renderer.ready.then(()=>{if(mode==='home')start(3,false);});
+  }
   requestAnimationFrame(frame);
 })();
