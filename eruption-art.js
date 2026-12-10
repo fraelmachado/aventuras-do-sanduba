@@ -23,7 +23,8 @@ window.SandubaEruptionArt=function(c,b,view){
  // The plume grows out of the bright fissure in the background painting.
  const charge=clamp(b.age/L.WARNING),flare=u<0?.16+.55*charge:Math.max(0,1-u*2.7);
  if(flare>0){
-  c.globalAlpha=flare;glow(mouthX,my,30+43*charge,'255,190,54');
+  // A white-hot core keeps the launch readable against the already bright painting.
+  c.globalAlpha=flare;glow(mouthX,my,44+80*charge,'255,214,110');glow(mouthX,my,18+34*charge,'255,252,226');
   if(u>=0){
    // Separate molten jets rise, fan out, then arc back toward the rim.
    const e=clamp(u/.49);
@@ -54,10 +55,17 @@ window.SandubaEruptionArt=function(c,b,view){
   // Dark edging makes the warning readable against orange rock and sky.
   const sx=x,sy=y-3,pulse=(b.age*1.55)%1;
   const ring=(rx,ry,ink,lw)=>{c.beginPath();c.ellipse(sx,sy,rx,ry,0,0,2*pi);c.strokeStyle=ink;c.lineWidth=lw;c.stroke();};
-  oval(sx,sy,33,6,'#672b2cc2');ring(35+9*pulse,6+4*pulse,'#663034',4);ring(35+9*pulse,6+4*pulse,'#ffd57b',2);
+  const beat=.5+.5*Math.sin(b.age*12);
+  c.globalAlpha=.4+.35*beat;glow(sx,sy,62,'255,78,30');c.globalAlpha=1;
+  oval(sx,sy,37,7,'#5a2229de');ring(38+10*pulse,7+5*pulse,'#4a1f27',8);ring(38+10*pulse,7+5*pulse,'#fff1b8',4);
+  // Bobbing alert badge, high enough to stay clear of an ember on the same stone.
+  const by=sy-118+Math.sin(b.age*7)*5;
+  c.beginPath();c.moveTo(sx,by+31);c.lineTo(sx-10,by+13);c.lineTo(sx+10,by+13);c.closePath();c.fillStyle='#4a1f27';c.fill();
+  oval(sx,by,18,18,'#4a1f27');oval(sx,by,14.5,14.5,'#ffd34d');
+  c.fillStyle='#4a1f27';c.font='bold 21px Trebuchet MS';c.textAlign='center';c.textBaseline='middle';c.fillText('!',sx,by+1);
   for(const dir of [-1,1]){
-   c.beginPath();c.moveTo(sx+dir*(24+5*pulse),sy-11);c.lineTo(sx+dir*(15+5*pulse),sy-7);c.lineTo(sx+dir*(24+5*pulse),sy-3);
-   c.strokeStyle='#572e34';c.lineWidth=5;c.stroke();c.strokeStyle='#fff5bb';c.lineWidth=2;c.stroke();
+   c.beginPath();c.moveTo(sx+dir*(27+5*pulse),sy-12);c.lineTo(sx+dir*(17+5*pulse),sy-7);c.lineTo(sx+dir*(27+5*pulse),sy-2);
+   c.strokeStyle='#4a1f27';c.lineWidth=8;c.stroke();c.strokeStyle='#fff5bb';c.lineWidth=3.5;c.stroke();
   }
  }
  if(u>=0&&u<1){
@@ -84,8 +92,11 @@ window.SandubaEruptionArt=function(c,b,view){
   }
   ribbon(.18,1.04,'#ae452f',1);ribbon(.15,.9,'#ff7825',2);ribbon(.115,.62,'#ffd45c',3);ribbon(.075,.31,'#fff1a1',1);
   const r=tip.r;
-  glow(tip.x,tip.y,r*2,'255,146,49');
-  c.save();c.translate(tip.x,tip.y);c.rotate(u*4*b.side);
+  glow(tip.x,tip.y,r*2.8,'255,206,110');
+  c.save();c.translate(tip.x,tip.y);
+  // A cream outline sets the real ball apart from the painted rocks in the sky.
+  c.beginPath();c.arc(0,0,r*1.3+2,0,2*pi);c.strokeStyle='#3d1820';c.lineWidth=7;c.stroke();c.strokeStyle='#fff4c4';c.lineWidth=3.5;c.stroke();
+  c.rotate(u*4*b.side);
   const g=c.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#fff5af');g.addColorStop(.31,'#ffbc42');g.addColorStop(.66,'#ef6325');g.addColorStop(1,'#a73831');
   c.beginPath();for(let j=0;j<12;j++){const a=j*pi/6,rad=r*(.95+.09*Math.sin(j*8));const xx=Math.cos(a)*rad,yy=Math.sin(a)*rad;j?c.lineTo(xx,yy):c.moveTo(xx,yy);}
   c.closePath();c.fillStyle=g;c.fill();c.strokeStyle='#783738';c.lineWidth=1.8;c.stroke();

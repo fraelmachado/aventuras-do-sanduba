@@ -7,7 +7,7 @@
 /* Second edition: storybook garden and an unobstructed play area. */
 :root{background:#f4f1e7;color:#4c5948}.brand-icon{color:#77905d}.game{border-color:#d4d9bd;box-shadow:0 16px 45px #35442c15}.home:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff9e9e8 0%,#fff9e9c9 33%,#fff9e94a 57%,transparent 72%)}.intro{top:11%;left:6%}.home .tag{color:#63764d;background:#f5f5e2cc;border-color:#a7b99085}h1{color:#42533c;font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-4px;line-height:1.04;margin:24px 0}h1 em{color:#b16c73}.intro p{color:#6e765e;font-size:16px}.primary{background:#526d46;box-shadow:0 5px 0 #374c2e}.primary:hover{background:#425e37}.primary:disabled{cursor:wait;opacity:.65}.hello{background:#fff9e7ee;right:9%;top:13%;color:#6b624b}.hero-caption{bottom:7%;right:8%;background:#fff7dfc9;padding:7px 10px;border-radius:10px;color:#687553;font-size:8px}.level-label{background:#fff9e8ed;box-shadow:0 4px 15px #3046210f}.level-label small{color:#788465}.level-label strong{color:#4c6442}.hud-right>button{font-size:16px}.hud-right .enabled{background:#e3cfa7}.hud-right #bow-status{font-size:17px}.hud-right #fullscreen{font-size:20px}.modal-card{background:#fff9e9}.modal-card h2{color:#4e6740}.modal-card .tag{color:#8d986b}#progress{background:#f5efd1a6;height:5px;border-radius:8px}#progress i{background:#698452;border-radius:8px}#touch{margin:12px 0 0}#touch .jump{background:#526d46}#touch button{background:#e4e6d4;border-color:#cdd5b7;color:#4d633f;box-shadow:0 3px 0 #b4bfa2}#touch .jump{color:#fffbe8;box-shadow:0 3px 0 #344d2c}.touch-tip{align-self:center;text-align:center;font-size:8px;line-height:1.7;letter-spacing:1.5px;color:#89917a}.playing .worlds,.playing footer{display:none}.playing .under{margin-bottom:15px}.worlds>button{background:#fcfbf4;border-color:#dfe3d2}.worlds strong{color:#596b49}.world-art{color:#8b9c66}.under{color:#7e8972}.under button:disabled{opacity:.4}#toast{background:#fffbeaef;color:#5a6848;box-shadow:0 3px 18px #263e2418;bottom:17px}#play-area:fullscreen{background:#263b2e;display:flex;flex-direction:column;justify-content:center;padding:12px}#play-area:fullscreen .game{width:100%;flex:1;min-height:0;aspect-ratio:auto}#play-area:fullscreen #touch{flex-shrink:0}#play-area:fullscreen .touch-tip{color:#d4dabc}
 @media(max-width:700px){.home:before{background:linear-gradient(180deg,#fff9e9ee 0%,#fff9e9bd 38%,#fff9e92a 65%,transparent 100%)}.intro{left:7%;top:7%}h1{font-size:48px;letter-spacing:-2.4px;margin:16px 0}.intro p{font-size:12px;line-height:1.6}.hello{bottom:37%;top:auto;right:5%;font-size:9px}.hud-right #bow-status{display:block;font-size:12px;padding:8px 4px;min-width:20px}.hud-right #fullscreen{display:none}.level-label strong{font-size:10px}.level-label small{font-size:6.5px;letter-spacing:1px}.hud-right #counter{padding:9px 7px;font-size:11px}.touch-tip{font-size:6px;letter-spacing:.7px}#touch button{min-width:58px;height:60px}#touch>div{gap:9px}#touch .jump{padding:0 18px}.worlds>button{padding:13px 6px}.worlds small{font-size:8px}}
-@media(max-height:550px) and (orientation:landscape){#play-area{height:100dvh;padding:5px 0;display:flex;flex-direction:column}.game{flex:1;height:auto;min-height:0}#touch{flex-shrink:0;margin:7px 0 3px}#touch button{height:54px}.home .intro{top:6%;left:5%}.home .tag{font-size:7px;padding:5px 9px}h1{font-size:40px;margin:10px 0}.intro p{font-size:11px;line-height:1.4;margin-bottom:12px}.home .primary{padding:10px 20px}.hello{top:8%;bottom:auto;right:8%;font-size:10px}.hero-caption{display:none}.hud-right #fullscreen{display:inline-block}.level-label strong{font-size:12px}.level-label small{font-size:7px}#hud{top:10px}.level-label{padding:9px 12px}#progress{top:56px}}
+@media(max-height:550px) and (orientation:landscape){#play-area{height:100dvh;padding:5px 0;display:flex;flex-direction:column}.game{flex:1;height:auto;min-height:0}#touch{flex-shrink:0;margin:7px 0 3px}#touch button{height:54px}.home .intro{top:6%;left:5%}.home .tag{font-size:7px;padding:5px 9px}h1{font-size:40px;margin:10px 0}.intro p{font-size:11px;line-height:1.4;margin-bottom:12px}.home .primary{padding:10px 20px}.hello{top:8%;bottom:auto;right:8%;font-size:10px}.hero-caption{display:none}.hud-right #fullscreen{display:inline-block}.level-label strong{font-size:12px}.level-label small{font-size:7px}#hud{top:10px}.level-label{padding:9px 12px}#progress{top:56px}#toast{top:66px;bottom:auto}}
 
 @media(max-width:700px) and (orientation:portrait){.home .hello,.home-hint{display:none}}
 
@@ -124,7 +124,8 @@ window.SandubaEruptionArt=function(c,b,view){
  // The plume grows out of the bright fissure in the background painting.
  const charge=clamp(b.age/L.WARNING),flare=u<0?.16+.55*charge:Math.max(0,1-u*2.7);
  if(flare>0){
-  c.globalAlpha=flare;glow(mouthX,my,30+43*charge,'255,190,54');
+  // A white-hot core keeps the launch readable against the already bright painting.
+  c.globalAlpha=flare;glow(mouthX,my,44+80*charge,'255,214,110');glow(mouthX,my,18+34*charge,'255,252,226');
   if(u>=0){
    // Separate molten jets rise, fan out, then arc back toward the rim.
    const e=clamp(u/.49);
@@ -155,10 +156,17 @@ window.SandubaEruptionArt=function(c,b,view){
   // Dark edging makes the warning readable against orange rock and sky.
   const sx=x,sy=y-3,pulse=(b.age*1.55)%1;
   const ring=(rx,ry,ink,lw)=>{c.beginPath();c.ellipse(sx,sy,rx,ry,0,0,2*pi);c.strokeStyle=ink;c.lineWidth=lw;c.stroke();};
-  oval(sx,sy,33,6,'#672b2cc2');ring(35+9*pulse,6+4*pulse,'#663034',4);ring(35+9*pulse,6+4*pulse,'#ffd57b',2);
+  const beat=.5+.5*Math.sin(b.age*12);
+  c.globalAlpha=.4+.35*beat;glow(sx,sy,62,'255,78,30');c.globalAlpha=1;
+  oval(sx,sy,37,7,'#5a2229de');ring(38+10*pulse,7+5*pulse,'#4a1f27',8);ring(38+10*pulse,7+5*pulse,'#fff1b8',4);
+  // Bobbing alert badge, high enough to stay clear of an ember on the same stone.
+  const by=sy-118+Math.sin(b.age*7)*5;
+  c.beginPath();c.moveTo(sx,by+31);c.lineTo(sx-10,by+13);c.lineTo(sx+10,by+13);c.closePath();c.fillStyle='#4a1f27';c.fill();
+  oval(sx,by,18,18,'#4a1f27');oval(sx,by,14.5,14.5,'#ffd34d');
+  c.fillStyle='#4a1f27';c.font='bold 21px Trebuchet MS';c.textAlign='center';c.textBaseline='middle';c.fillText('!',sx,by+1);
   for(const dir of [-1,1]){
-   c.beginPath();c.moveTo(sx+dir*(24+5*pulse),sy-11);c.lineTo(sx+dir*(15+5*pulse),sy-7);c.lineTo(sx+dir*(24+5*pulse),sy-3);
-   c.strokeStyle='#572e34';c.lineWidth=5;c.stroke();c.strokeStyle='#fff5bb';c.lineWidth=2;c.stroke();
+   c.beginPath();c.moveTo(sx+dir*(27+5*pulse),sy-12);c.lineTo(sx+dir*(17+5*pulse),sy-7);c.lineTo(sx+dir*(27+5*pulse),sy-2);
+   c.strokeStyle='#4a1f27';c.lineWidth=8;c.stroke();c.strokeStyle='#fff5bb';c.lineWidth=3.5;c.stroke();
   }
  }
  if(u>=0&&u<1){
@@ -185,8 +193,11 @@ window.SandubaEruptionArt=function(c,b,view){
   }
   ribbon(.18,1.04,'#ae452f',1);ribbon(.15,.9,'#ff7825',2);ribbon(.115,.62,'#ffd45c',3);ribbon(.075,.31,'#fff1a1',1);
   const r=tip.r;
-  glow(tip.x,tip.y,r*2,'255,146,49');
-  c.save();c.translate(tip.x,tip.y);c.rotate(u*4*b.side);
+  glow(tip.x,tip.y,r*2.8,'255,206,110');
+  c.save();c.translate(tip.x,tip.y);
+  // A cream outline sets the real ball apart from the painted rocks in the sky.
+  c.beginPath();c.arc(0,0,r*1.3+2,0,2*pi);c.strokeStyle='#3d1820';c.lineWidth=7;c.stroke();c.strokeStyle='#fff4c4';c.lineWidth=3.5;c.stroke();
+  c.rotate(u*4*b.side);
   const g=c.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#fff5af');g.addColorStop(.31,'#ffbc42');g.addColorStop(.66,'#ef6325');g.addColorStop(1,'#a73831');
   c.beginPath();for(let j=0;j<12;j++){const a=j*pi/6,rad=r*(.95+.09*Math.sin(j*8));const xx=Math.cos(a)*rad,yy=Math.sin(a)*rad;j?c.lineTo(xx,yy):c.moveTo(xx,yy);}
   c.closePath();c.fillStyle=g;c.fill();c.strokeStyle='#783738';c.lineWidth=1.8;c.stroke();
@@ -437,6 +448,11 @@ window.SandubaRenderer = function(canvas) {
     const home=!state||mode==='home';
     if(!home)camera=Math.max(0,Math.min(Math.max(0,(state.width||2440)-width),state.player.x-width*.32));else camera=0;
     background(state?.level||0,t,home);
+    if(!home&&state.lava?.shot&&!state.complete){
+      // The sky dims while the crater rumbles, so the real ball stands out from the painting.
+      const b=state.lava.shot,L=SandubaLava,k=Math.max(0,Math.min(1,b.age/.45,1-(b.age-L.WARNING-L.FLIGHT)/L.SPLASH));
+      c.fillStyle=`rgba(46,14,30,${.24*k})`;c.fillRect(0,0,width,height);
+    }
     cameraY=!home&&state.level>0?Math.min(0,state.player.y-290):0;
     if(home) {
       const mobile=width<800,x=mobile?width*.72:width*.74,feet=mobile?height*.92:height*.85,h=mobile?205:345;

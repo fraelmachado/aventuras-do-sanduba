@@ -224,6 +224,11 @@ window.SandubaRenderer = function(canvas) {
     const home=!state||mode==='home';
     if(!home)camera=Math.max(0,Math.min(Math.max(0,(state.width||2440)-width),state.player.x-width*.32));else camera=0;
     background(state?.level||0,t,home);
+    if(!home&&state.lava?.shot&&!state.complete){
+      // The sky dims while the crater rumbles, so the real ball stands out from the painting.
+      const b=state.lava.shot,L=SandubaLava,k=Math.max(0,Math.min(1,b.age/.45,1-(b.age-L.WARNING-L.FLIGHT)/L.SPLASH));
+      c.fillStyle=`rgba(46,14,30,${.24*k})`;c.fillRect(0,0,width,height);
+    }
     cameraY=!home&&state.level>0?Math.min(0,state.player.y-290):0;
     if(home) {
       const mobile=width<800,x=mobile?width*.72:width*.74,feet=mobile?height*.92:height*.85,h=mobile?205:345;
