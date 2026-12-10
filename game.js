@@ -12,6 +12,8 @@
   let muted=true, audio=null, toastUntil=0, modalAction=null, results=[], particles=[];
   let run=null; // aventura completa valendo ranking: segundos de física e itens por mundo
   const STORAGE='sanduba-nas-nuvens';
+  // Endereço /exec do Apps Script (ver ranking-planilha.gs); vazio usa o server.py local (api/ranking).
+  const RANKING_URL='';
   const ITEM_NAMES=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração','Frasco de Lava'];
   const ITEM_ICONS=['✿','☁','☾','♡','⚗'];
   const CARD_IDS=['world-garden','world-sky','world-night','world-ocean','world-volcano'];
@@ -39,8 +41,11 @@
   const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
   function rankingText(top){return top.length?top.map((r,i)=>`${i+1}º ${r.name} · ${r.score} pontos (${r.items} itens · ${mmss(r.seconds)})`).join('\n'):'Ninguém no ranking ainda. Seja o primeiro!';}
   async function api(body){
-    const r=await fetch('api/ranking',body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!r.ok)throw new Error(r.status);return r.json();
+    // Apps Script não aceita preflight: o POST vai sem Content-Type (text/plain), um pedido CORS "simples".
+    const r=RANKING_URL?await fetch(RANKING_URL,body&&{method:'POST',body:JSON.stringify(body)})
+      :await fetch('api/ranking',body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error(r.status);
+    const data=await r.json();if(data.error)throw new Error(data.error);return data;
   }
   function adventure(level){results=[];run=level===0?{seconds:0,items:[]}:null;start(level);}
   function offerRanking(copy){
