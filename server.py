@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent
-MAX_ITEMS = 23      # 15 estrelas + 3 touquinhas + 5 foguinhos
+MAX_ITEMS = 25      # 5 colecionáveis opcionais em cada um dos 5 mundos (o item especial é obrigatório e não conta)
 ITEM_SECONDS = 30   # cada item vale 30 segundos
 BASE = 3600         # ponytail: base só para os pontos não ficarem negativos; não muda a ordem
 

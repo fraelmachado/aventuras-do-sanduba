@@ -18,7 +18,7 @@ test('servidor guarda o ranking, ordena por pontos e recusa dados inválidos',as
   assert.equal(r.rank,1);
   assert.deepEqual(r.top.map(e=>e.name),['Nina rapidin','Bia','Leo']);
 
-  for(const bad of [{name:'',items:1,seconds:100},{name:'x',items:24,seconds:100},{name:'x',items:true,seconds:100},{name:'x',items:1,seconds:5}])
+  for(const bad of [{name:'',items:1,seconds:100},{name:'x',items:26,seconds:100},{name:'x',items:true,seconds:100},{name:'x',items:1,seconds:5}])
     assert.equal((await post(bad)).status,400);
   assert.equal((await fetch(url)).status,200);
   assert.equal((await(await fetch(url)).json()).top.length,3);
