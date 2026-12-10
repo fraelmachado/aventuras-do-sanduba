@@ -10,6 +10,7 @@
   let pausedMode='playing';
   let state=null, mode='home', last=0, clock=0, accumulator=0;
   let muted=true, audio=null, toastUntil=0, modalAction=null, results=[], particles=[];
+  let run=null; // aventura completa valendo ranking: segundos de física e itens por mundo
   const STORAGE='sanduba-nas-nuvens';
   const ITEM_NAMES=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração','Frasco de Lava'];
   const ITEM_ICONS=['✿','☁','☾','♡','⚗'];
@@ -32,6 +33,29 @@
       const reason=open?'':`Conclua ${SandubaEngine.names[i-1]} com ${ITEM_NAMES[i-1]} para desbloquear.`;
       card.setAttribute('aria-disabled',String(!open));card.setAttribute('aria-label',`${SandubaEngine.names[i]}. ${reason||'Disponível.'}`);
       card.title=reason;card.classList.toggle('locked',!open);
+    }
+  }
+
+  const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  function rankingText(top){return top.length?top.map((r,i)=>`${i+1}º ${r.name} · ${r.score} pontos (${r.items} itens · ${mmss(r.seconds)})`).join('\n'):'Ninguém no ranking ainda. Seja o primeiro!';}
+  async function api(body){
+    const r=await fetch('api/ranking',body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error(r.status);return r.json();
+  }
+  function adventure(level){results=[];run=level===0?{seconds:0,items:[]}:null;start(level);}
+  function offerRanking(copy){
+    const items=run.items.reduce((a,b)=>a+b,0),seconds=run.seconds;
+    modal('Frasco de lava encontrado!',`${copy}\nAventura completa: ${items} itens em ${mmss(seconds)}.\nEscreva seu apelido para entrar no ranking.`,'Enviar ao ranking',send,'🏆','FIM DA AVENTURA');
+    $('rank-name').hidden=false;$('rank-name').focus({preventScroll:true});
+    async function send(){
+      if($('continue').disabled)return; // Enter no apelido não envia duas vezes
+      const name=$('rank-name').value.trim();if(!name)return $('rank-name').focus();
+      $('continue').disabled=true;
+      try{
+        const r=await api({name,items,seconds});run=null;
+        modal(`Você ficou em ${r.rank}º lugar!`,`${r.score} pontos.\n\n${rankingText(r.top)}`,'Começar outra aventura',()=>adventure(0),'🏆','RANKING DA AVENTURA');
+      }catch{$('modal-copy').textContent='Não foi possível enviar agora. Confira a internet e tente de novo.';}
+      $('continue').disabled=false;
     }
   }
 
@@ -109,7 +133,7 @@
   }
   function modal(title,copy,button,action,icon='☁',tag='UM RESPIRO NA AVENTURA') {
     $('modal-title').textContent=title;$('modal-copy').textContent=copy;$('continue').textContent=button;
-    $('modal-icon').textContent=icon;$('modal-tag').textContent=tag;$('modal').hidden=false;
+    $('modal-icon').textContent=icon;$('rank-name').hidden=true;$('modal-tag').textContent=tag;$('modal').hidden=false;
     $('help').disabled=true;$('replay').hidden=mode!=='result';modalAction=action;clearKeys();
     $('continue').focus({preventScroll:true});
   }
@@ -128,13 +152,17 @@
   function complete() {
     mode='result';const n=state.stars.filter(s=>s.taken).length;
     results[state.level]={stars:n,item:true};
+    if(run)run.items[state.level]=n;
     const best=saved.worlds[state.level]||{stars:0,item:false,complete:false};
     saved.worlds[state.level]={stars:Math.max(best.stars,n),item:true,complete:true};save();cards();
     const end=state.level===4;
+    // O HTML offline (file:) não tem servidor: termina com o final normal, sem pedir apelido.
+    const online=typeof location==='undefined'||location.protocol!=='file:';
+    if(end&&run&&online&&[0,1,2,3,4].every(i=>run.items[i]!=null))return offerRanking('Você atravessou a cratera e pegou o frasco com lava.');
     modal(end?'Frasco de lava encontrado!':state.level===0?'O jardim é seu!':state.level===1?'Que voo bonito!':state.level===2?'As estrelas são suas!':'O recife é seu!',
       end?`Você atravessou a cratera e pegou o frasco com lava.\n${results.reduce((a,r)=>a+(r?.stars||0),0)} colecionáveis nesta aventura.\nUm beijinho para guardar no coração. ♡`:
       `${n} de 5 ${state.level===3?'conchas':'estrelas'} · ${state.item.name} encontrada!\n${n===5?'Todas as descobertas desta fase são suas.':'Você pode voltar para descobrir outros caminhos.'}`,
-      end?'Começar outra aventura':['Voar pelas nuvens →','Acender as estrelas →','Nadar no recife →','Explorar o vulcão →'][state.level],()=>{if(end)results=[];start(end?0:state.level+1);},end?'🌋':'✦',end?'FIM DA AVENTURA':'AVENTURA CONCLUÍDA');
+      end?'Começar outra aventura':['Voar pelas nuvens →','Acender as estrelas →','Nadar no recife →','Explorar o vulcão →'][state.level],()=>end?adventure(0):start(state.level+1),end?'🌋':'✦',end?'FIM DA AVENTURA':'AVENTURA CONCLUÍDA');
   }
   function events() {
     for(const event of state.events) {
@@ -158,9 +186,16 @@
       if(event==='win'){state.endingTime=0;mode='ending';clearKeys();notify(state.level===4?'Você pegou o frasco com lava! ♡':'Um abraço e um beijinho para celebrar! ♡',4);}
     }
   }
-  $('start').onclick=()=>{results=[];start();};
-  $('world-garden').onclick=()=>{results=[];start(0);};
-  for(let i=1;i<5;i++)$(CARD_IDS[i]).onclick=()=>{if(!unlocked(i)){notify($(CARD_IDS[i]).title,5);return;}results=[];start(i);};
+  $('start').onclick=$('world-garden').onclick=()=>adventure(0);
+  for(let i=1;i<5;i++)$(CARD_IDS[i]).onclick=()=>{if(!unlocked(i)){notify($(CARD_IDS[i]).title,5);return;}adventure(i);};
+  $('rank-name').onkeydown=e=>{if(e.key==='Enter')modalAction?.();};
+  $('ranking-home').onclick=async()=>{
+    mode='ranking';
+    const close=()=>{mode='home';$('modal').hidden=true;$('start').focus({preventScroll:true});};
+    modal('Ranking da aventura','Carregando…','Fechar',close,'🏆','MAIS ITENS NO MENOR TEMPO');
+    const text=await api().then(r=>rankingText(r.top),()=>'O ranking precisa de internet. Tente de novo mais tarde.');
+    if(modalAction===close)$('modal-copy').textContent=text;
+  };
   $('continue').onclick=()=>modalAction?.();$('home-button').onclick=home;$('pause').onclick=pause;
   $('replay').onclick=()=>start(state.level);
   $('return-item').onclick=()=>{
@@ -185,7 +220,7 @@
   addEventListener('keydown',e=>{
     if(e.code==='Escape'){if(mode==='playing'||mode==='ending')pause();else if(mode==='paused')resume();return;}
     if(e.code==='Tab'&&!$('modal').hidden) {
-      const buttons=[...$('modal').querySelectorAll('button')].filter(b=>!b.hidden&&!b.disabled);
+      const buttons=[...$('modal').querySelectorAll('button,input')].filter(b=>!b.hidden&&!b.disabled);
       const first=buttons[0],last=buttons.at(-1);
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
@@ -209,7 +244,7 @@
     if(mode==='playing') {
       accumulator+=dt;
       while(accumulator>=1/120&&mode==='playing') {
-        SandubaEngine.step(state,keys,1/120);keys.jump=false;accumulator-=1/120;events();
+        SandubaEngine.step(state,keys,1/120);keys.jump=false;accumulator-=1/120;if(run)run.seconds+=1/120;events();
       }
       hud();
     }

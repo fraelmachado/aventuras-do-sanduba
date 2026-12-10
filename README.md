@@ -46,7 +46,7 @@ A chave atual de `localStorage` é `sanduba-nas-nuvens`; a antiga `pudim-nas-nuv
 É necessário Node.js, Python 3 e `cwebp` para gerar o HTML. Não há dependências npm.
 
 ```sh
-node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs adventure.test.cjs renderer.test.cjs offline.test.cjs
+node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs adventure.test.cjs renderer.test.cjs offline.test.cjs ranking.test.cjs
 python3 build.py
 ```
 
@@ -61,3 +61,15 @@ A física e os percursos automatizados verificam 30/60/120 FPS, mas não substit
 O quinto cartão é desbloqueado ao concluir o recife. As dezesseis pedras formam três trechos com bandeirinhas. Sete oscilam e carregam o personagem. Use o salto variável para atravessar; não há guarda-chuva. Um dos cinco foguinhos fica acima da segunda bandeirinha. O frasco com lava é o item especial e a própria chegada: a conclusão acontece ao tocá-lo, mesmo sem coletar foguinhos, e encerra a aventura. O cartão guarda a melhor contagem.
 
 A cratera lança lava sobre as pedras da trilha. A marca aparece 1,05 s antes do disparo, e a bola leva 1,25 s para chegar. A trajetória é fixada ao surgir o aviso. A dificuldade cresce por trecho: no primeiro, só duas pedras recebem lava; a partir do segundo, qualquer pedra sem bandeirinha pode ser alvo; no terceiro, o intervalo entre erupções cai de 1,15 s para 0,6 s. O aviso tem um anel grosso e um marcador "!" acima da pedra, a bola tem contorno creme e o céu escurece levemente durante cada erupção. Contato com a bola ou o centro do impacto devolve Sanduba à última bandeirinha e preserva os foguinhos. As bandeiras são refúgios seguros.
+
+## Ranking online
+
+`server.py` serve o jogo e o ranking (Python puro, SQLite em `ranking.db`, fora do git):
+
+```sh
+PORT=8767 HOST=0.0.0.0 RANKING_DB=/caminho/ranking.db python3 server.py
+```
+
+Só entra no ranking a aventura completa: começar pelo jardim (botão inicial ou cartão 01) e passar pelos cinco mundos em sequência até o vulcão. Pontos = 3600 + 30 × itens − segundos. Contam os colecionáveis opcionais (estrelas, conchas e foguinhos, até 25); o item especial de cada mundo é obrigatório e não muda a pontuação. O tempo conta só a física em jogo: pausas, janelas e a animação de descanso ficam de fora. Repetir uma fase no meio da aventura substitui os itens dela e soma o tempo. Ao pegar o frasco com lava, o jogador digita um apelido de até 12 letras. O ranking é público e único; o botão 🏆 na tela inicial mostra os dez primeiros. No HTML offline (aberto como arquivo), a aventura termina com o final normal, sem pedir apelido. Servido pelo `server.py` mas sem conseguir enviar, o jogo avisa e o jogador pode tentar de novo ou voltar ao início. O servidor publica só os arquivos do jogo (`PUBLIC` em `server.py`); documentos, testes, prompts e o banco ficam inacessíveis.
+
+Limitações aceitas: sem anti-trapaça (o navegador envia itens e tempo) e sem filtro de apelidos.

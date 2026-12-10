@@ -39,10 +39,14 @@ Cada fase tem cinco colecionáveis comuns, um fora da rota principal, e um item 
 
 ## Fluxo de conclusão
 
-1. Para comportamento, acrescente testes relevantes. Execute `node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs adventure.test.cjs renderer.test.cjs offline.test.cjs`.
+1. Para comportamento, acrescente testes relevantes. Execute `node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs adventure.test.cjs renderer.test.cjs offline.test.cjs ranking.test.cjs`.
 2. Para arte/controles, confira no navegador em desktop e largura móvel, console, menus, proporção do Canvas, toque e som quando o ambiente permitir. Use recarga sem cache. Não trate rotas automáticas como prova da qualidade visual.
 3. Execute `python3 build.py` e teste o HTML offline independente quando mudarem recursos ou empacotamento. Não gere ZIP sem pedido.
 4. Atualize README/AGENTS se decisões, comandos ou limitações mudarem. Relate validações reais e limitações.
 5. Faça commit local de cada mudança concluída com suíte verde. Só faça push quando pedirem. Remoto: `https://github.com/fraelmachado/aventuras-do-sanduba.git`, com branch de trabalho `origin/develop`.
 
 `input.test.cjs` executa `game.js` em outro realm de `vm`: normalize arrays/objetos antes de `assert.deepEqual` estrito. `docs/sessao-de-teste.md` contém roteiro de observação. `assets/referencia-pelucia.png` parece referência pessoal, não é usada no jogo nem no ZIP; não a mova nem apague sem decisão do usuário.
+
+## Ranking online (2026-12-10)
+
+Pedido do usuário: ranking online, público e único, da aventura completa (cinco mundos), com apelido. Exceção aprovada à regra de não depender de rede: só o ranking usa rede; jogar continua offline. `server.py` (biblioteca padrão, SQLite) serve os arquivos e `GET/POST /api/ranking`; a pontuação é calculada no servidor (3600 + 30 × colecionáveis opcionais − segundos, máximo 25 itens). Em `game.js`, `run` só existe quando a aventura começa pelo jardim (`adventure(0)`); o tempo soma 1/120 s por passo de física. Na aventura completa, o resultado do vulcão pede o apelido ("Enviar ao ranking") antes de "Começar outra aventura". O servidor publica só a lista `PUBLIC` de `server.py` (página, estilo, scripts, favicon e HTML offline); documentos como este, testes, prompts e o banco nunca são servidos. Ao incluir um arquivo novo que o navegador precise, acrescente-o a `PUBLIC`. No HTML offline (`file:`), o fim da aventura não pede apelido. O envio ignora repetições enquanto a primeira requisição está em andamento. Hospedagem ainda não escolhida.

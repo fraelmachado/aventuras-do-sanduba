@@ -9,13 +9,13 @@ function FakeAudio(){
   createGain(){return {gain:param(),connect(){},disconnect(){}};},
   createOscillator(){return {type:'',frequency:param(),connect(){},disconnect(){},start(){},stop(){},onended:null};}};
 }
-function harness({store=storage()}={}){
+function harness({store=storage(),fetch,location}={}){
  const listeners={},nodes={},touches=['left','right','jump'].map((key)=>node('touch-'+key,{key}));
  function node(id,dataset={}){return {id,dataset,hidden:false,disabled:false,style:{},textContent:'',innerHTML:'',attributes:{},classList:{add(){},remove(){},toggle(){}},firstElementChild:{style:{}},events:{},focus(){},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k]},addEventListener(type,fn){this.events[type]=fn;},setPointerCapture(){},querySelectorAll(){return []}};}
  const document={getElementById(id){return nodes[id]??=node(id)},querySelectorAll(){return touches},querySelector(selector){return selector==='[data-key="jump"]'?touches[2]:null},addEventListener(type,fn){listeners[type]=fn},body:{dataset:{},classList:{add(){},remove(){}}}};
  let frame,state,t=0;
  const context={SandubaMusic:require('./music.js'),document,window:{AudioContext:FakeAudio},SandubaRenderer:()=>({ready:Promise.resolve(),resize(){},draw(){}}),SandubaEngine:{create(l){return state=engine.create(l)},step:engine.step,returnToItem:engine.returnToItem,names:engine.names},addEventListener(type,fn){listeners[type]=fn},requestAnimationFrame(fn){frame=fn},Math,JSON,console:{logs:[],info(...a){this.logs.push(a);}}};
- if(store)context.localStorage=store;
+ if(store)context.localStorage=store;if(fetch)context.fetch=fetch;if(location)context.location=location;
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'game.js'),'utf8'),context);
  nodes.start.onclick();
  return {nodes,touches,store,console:context.console,get state(){return state},key(type,code){listeners[type]({code,preventDefault(){}})},blur(){listeners.blur()},tick(n=1){for(let i=0;i<n;i++)frame(t+=1000/120)}};
@@ -103,8 +103,7 @@ test('all five worlds unlock in order and the volcano ends the adventure',()=>{
  assert.match(h.nodes['touch-tip'].innerHTML,/SALTO/);
  finish(h);assert.equal(h.nodes['modal-title'].textContent,'Frasco de lava encontrado!');
  assert.ok(h.nodes['modal-copy'].textContent.includes('frasco com lava'));
- assert.equal(h.nodes['modal-tag'].textContent,'FIM DA AVENTURA');assert.equal(h.nodes.continue.textContent,'Começar outra aventura');
- h.nodes.continue.onclick();assert.equal(h.state.level,0);
+ assert.equal(h.nodes['modal-tag'].textContent,'FIM DA AVENTURA');assert.equal(h.nodes.continue.textContent,'Enviar ao ranking');
 });
 test('reef movement and celebration freeze during pause',()=>{
  const seed={worlds:[{stars:0,item:true,complete:true},{stars:0,item:true,complete:true},{stars:0,item:true,complete:true}]};
@@ -173,4 +172,30 @@ test('lava hit explains itself and is logged like a fall',()=>{
  // Force a hit by standing inside the impact splash.
  h.state.lava.shot={i:2,x:p.x+p.w/2,y:p.y+p.h,side:-1,age:1.05+1.25+.05};h.tick(2);
  assert.equal(h.state.rescueReason,'lava');assert.ok(h.nodes.toast.textContent.includes('lava'));assert.equal(seen.length,1);
+});
+test('aventura completa nos cinco mundos envia apelido, itens e tempo ao ranking',async()=>{
+ const sent=[],h=harness({fetch:async(url,opt)=>{sent.push(JSON.parse(opt.body));return {ok:true,json:async()=>({rank:1,score:4000,top:[{name:'Bia',items:2,seconds:9,score:4000}]})};}});
+ h.tick();
+ for(let level=0;level<5;level++){if(level<2)h.state.stars[0].taken=true;finish(h);if(level<4)h.nodes.continue.onclick();}
+ assert.equal(h.nodes['modal-title'].textContent,'Frasco de lava encontrado!');assert.equal(h.nodes['rank-name'].hidden,false);
+ h.nodes['rank-name'].value='  Bia ';await h.nodes.continue.onclick();
+ assert.equal(sent.length,1);assert.equal(sent[0].name,'Bia');assert.equal(sent[0].items,2);assert.ok(sent[0].seconds>0&&sent[0].seconds<30);
+ assert.equal(h.nodes['modal-title'].textContent,'Você ficou em 1º lugar!');assert.ok(h.nodes['modal-copy'].textContent.includes('1º Bia · 4000 pontos'));
+ assert.equal(h.nodes.continue.textContent,'Começar outra aventura');h.nodes.continue.onclick();assert.equal(h.state.level,0);
+});
+test('aventura começada fora do jardim não oferece ranking',()=>{
+ const h=harness({store:storage({'sanduba-nas-nuvens':JSON.stringify(reefDone)})});h.nodes['world-volcano'].onclick();h.tick();finish(h);
+ assert.equal(h.nodes['modal-title'].textContent,'Frasco de lava encontrado!');assert.equal(h.nodes['rank-name'].hidden,true);
+});
+test('ranking: Enter repetido não envia duas vezes',async()=>{
+ const sent=[];let release;const h=harness({fetch:async(url,opt)=>{sent.push(opt.body);await new Promise(r=>release=r);return {ok:true,json:async()=>({rank:1,score:1,top:[]})};}});
+ h.tick();for(let level=0;level<5;level++){finish(h);if(level<4)h.nodes.continue.onclick();}
+ h.nodes['rank-name'].value='Bia';const first=h.nodes.continue.onclick();h.nodes.continue.onclick();h.nodes.continue.onclick();
+ release();await first;assert.equal(sent.length,1);
+});
+test('HTML offline termina a aventura com o final normal, sem pedir apelido',()=>{
+ const h=harness({location:{protocol:'file:'}});h.tick();
+ for(let level=0;level<5;level++){finish(h);if(level<4)h.nodes.continue.onclick();}
+ assert.equal(h.nodes['modal-title'].textContent,'Frasco de lava encontrado!');assert.equal(h.nodes['rank-name'].hidden,true);
+ assert.equal(h.nodes.continue.textContent,'Começar outra aventura');
 });
