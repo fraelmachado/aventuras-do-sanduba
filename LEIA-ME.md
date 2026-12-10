@@ -51,4 +51,4 @@ As artes foram criadas pela ferramenta imagegen integrada. O personagem usa a pe
 
 A touquinha lilás com estrela e pompom substitui o lacinho como item opcional. Ao coletá-la, Sanduba a usa ao andar, pular, planar e dormir naquela fase. O melhor resultado continua salvo, mas ele só veste a touquinha após encontrá-la na partida atual. A arte vetorial está em `assets/touquinha.svg` e é incorporada ao HTML offline. Conquistas antigas do lacinho passam a aparecer como touquinhas.
 
-No vulcão, procure o anel que aparece sobre a pedra antes do disparo. Espere em outra pedra ou atravesse antes que a lava chegue. Se ela encostar em Sanduba, ele reaparece na última bandeirinha com os foguinhos que já pegou.
+No vulcão, procure o anel e o "!" que aparecem sobre a pedra antes do disparo. Espere em outra pedra ou atravesse antes que a lava chegue. A partir do segundo trecho, qualquer pedra sem bandeirinha pode ser marcada, inclusive aquela em que você está: se for a sua, pule! Se ela encostar em Sanduba, ele reaparece na última bandeirinha com os foguinhos que já pegou.

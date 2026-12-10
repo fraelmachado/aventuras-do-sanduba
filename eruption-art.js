@@ -58,8 +58,8 @@ window.SandubaEruptionArt=function(c,b,view){
   const beat=.5+.5*Math.sin(b.age*12);
   c.globalAlpha=.4+.35*beat;glow(sx,sy,62,'255,78,30');c.globalAlpha=1;
   oval(sx,sy,37,7,'#5a2229de');ring(38+10*pulse,7+5*pulse,'#4a1f27',8);ring(38+10*pulse,7+5*pulse,'#fff1b8',4);
-  // Bobbing alert badge, high enough to stay clear of an ember on the same stone.
-  const by=sy-118+Math.sin(b.age*7)*5;
+  // Bobbing alert badge, above Sanduba's head and any ember on the same stone.
+  const by=sy-142+Math.sin(b.age*7)*5;
   c.beginPath();c.moveTo(sx,by+31);c.lineTo(sx-10,by+13);c.lineTo(sx+10,by+13);c.closePath();c.fillStyle='#4a1f27';c.fill();
   oval(sx,by,18,18,'#4a1f27');oval(sx,by,14.5,14.5,'#ffd34d');
   c.fillStyle='#4a1f27';c.font='bold 21px Trebuchet MS';c.textAlign='center';c.textBaseline='middle';c.fillText('!',sx,by+1);

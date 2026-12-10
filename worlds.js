@@ -22,8 +22,8 @@ function build(level,P){
    return P(x,y,w,{kind:'basalt',checkpoint:[0,5,10].includes(i),moving:!!ay,ax,ay,phase:i*.6,speed:.95});});
   starIndices=[1,4,{i:5,dx:0,dy:-137},8,12];goalIndex=15;width=4350;bow=null;
   sections=[{x:0,name:'Pedras de brasa',hint:'Olhe a cratera! Saia da pedra marcada antes de a lava cair.'},
-    {x:1340,name:'A escada de basalto',hint:'As pedras sobem e descem. Escolha a hora de saltar.'},
-    {x:2700,name:'À beira da cratera',hint:'Na última pedra, pegue o frasco com lava!'}];
+    {x:1340,name:'A escada de basalto',hint:'Agora a lava pode mirar qualquer pedra. Se a sua for marcada, pule!'},
+    {x:2700,name:'À beira da cratera',hint:'A cratera ficou agitada: a lava vem mais rápido. Pegue o frasco!'}];
  }else{
   const coords=[[0,530,250],[350,500,120],[550,470,120],[750,500,120],[960,510,250],[1320,450,130],[1560,390,130],[1800,450,130],[2040,400,130],[2310,440,250],[2780,500,150],[3100,400,150],[3460,330,150],[3880,430,150],[4270,390,250],[4620,340,190],[4930,410,330]];
   platforms=coords.map(([x,y,w],i)=>P(x,y,w,{kind:[0,4,9,14,15,16].includes(i)?'moon':'bridge',checkpoint:[0,4,9,14].includes(i),group:i<4?0:i<9?1:2}));

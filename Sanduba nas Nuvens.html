@@ -57,7 +57,9 @@ window.SandubaAssets={"garden": "data:image/webp;base64,UklGRiKGBQBXRUJQVlA4IBaG
 (function(root){
 'use strict';
 const WARNING=1.05, FLIGHT=1.25, SPLASH=.48;
-const targets=[2,4,7,9,12,14];
+// Trecho 1 teaches with two stones; from trecho 2 on, any stone without a flag can be hit,
+// and trecho 3 rests less between eruptions. Flags and the flask stone are never targets.
+const targets=[2,4,6,7,8,9,11,12,13,14], COOLDOWN=[1.15,1.15,.6];
 function create(){return {shot:null,cooldown:.35,sequence:0};}
 function point(b,u){
  u=Math.max(0,Math.min(1,u));
@@ -90,11 +92,11 @@ function step(s,dt){
   if(old<WARNING+FLIGHT)s.events.push('lavaImpact');
   const t=(b.age-WARNING-FLIGHT)/SPLASH;
   if(t<.55&&touches(p,b.x,b.y-5,18+20*t))return true;
-  if(t>=1){lava.shot=null;lava.cooldown=1.15;}
+  if(t>=1){lava.shot=null;lava.cooldown=COOLDOWN[s.activeSection]??1.15;}
  }
  return false;
 }
-const api={create,step,point,WARNING,FLIGHT,SPLASH};
+const api={create,step,point,targets,COOLDOWN,WARNING,FLIGHT,SPLASH};
 if(typeof module!=='undefined')module.exports=api;else root.SandubaLava=api;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -159,8 +161,8 @@ window.SandubaEruptionArt=function(c,b,view){
   const beat=.5+.5*Math.sin(b.age*12);
   c.globalAlpha=.4+.35*beat;glow(sx,sy,62,'255,78,30');c.globalAlpha=1;
   oval(sx,sy,37,7,'#5a2229de');ring(38+10*pulse,7+5*pulse,'#4a1f27',8);ring(38+10*pulse,7+5*pulse,'#fff1b8',4);
-  // Bobbing alert badge, high enough to stay clear of an ember on the same stone.
-  const by=sy-118+Math.sin(b.age*7)*5;
+  // Bobbing alert badge, above Sanduba's head and any ember on the same stone.
+  const by=sy-142+Math.sin(b.age*7)*5;
   c.beginPath();c.moveTo(sx,by+31);c.lineTo(sx-10,by+13);c.lineTo(sx+10,by+13);c.closePath();c.fillStyle='#4a1f27';c.fill();
   oval(sx,by,18,18,'#4a1f27');oval(sx,by,14.5,14.5,'#ffd34d');
   c.fillStyle='#4a1f27';c.font='bold 21px Trebuchet MS';c.textAlign='center';c.textBaseline='middle';c.fillText('!',sx,by+1);
@@ -558,8 +560,8 @@ function build(level,P){
    return P(x,y,w,{kind:'basalt',checkpoint:[0,5,10].includes(i),moving:!!ay,ax,ay,phase:i*.6,speed:.95});});
   starIndices=[1,4,{i:5,dx:0,dy:-137},8,12];goalIndex=15;width=4350;bow=null;
   sections=[{x:0,name:'Pedras de brasa',hint:'Olhe a cratera! Saia da pedra marcada antes de a lava cair.'},
-    {x:1340,name:'A escada de basalto',hint:'As pedras sobem e descem. Escolha a hora de saltar.'},
-    {x:2700,name:'À beira da cratera',hint:'Na última pedra, pegue o frasco com lava!'}];
+    {x:1340,name:'A escada de basalto',hint:'Agora a lava pode mirar qualquer pedra. Se a sua for marcada, pule!'},
+    {x:2700,name:'À beira da cratera',hint:'A cratera ficou agitada: a lava vem mais rápido. Pegue o frasco!'}];
  }else{
   const coords=[[0,530,250],[350,500,120],[550,470,120],[750,500,120],[960,510,250],[1320,450,130],[1560,390,130],[1800,450,130],[2040,400,130],[2310,440,250],[2780,500,150],[3100,400,150],[3460,330,150],[3880,430,150],[4270,390,250],[4620,340,190],[4930,410,330]];
   platforms=coords.map(([x,y,w],i)=>P(x,y,w,{kind:[0,4,9,14,15,16].includes(i)?'moon':'bridge',checkpoint:[0,4,9,14].includes(i),group:i<4?0:i<9?1:2}));

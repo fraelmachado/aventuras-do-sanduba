@@ -66,3 +66,19 @@ test('eruption keeps its target and ends after impact; other worlds have no lava
  let impact=false;while(s.lava.shot){a.equal(s.lava.shot,b);E.step(s,{},1/120);impact ||= s.events.includes('lavaImpact');}
  a.ok(impact);a.equal(s.rescues,0);
 });
+test('from trecho 2 on no stone without a flag is safe; flags stay safe',()=>{
+ for(const i of [6,7,8,9,11,12,13,14]){
+  const s=E.create(3);place(s,i);for(let f=0;f<900&&!s.rescues;f++)E.step(s,{},1/120);
+  a.equal(s.rescues,1,'stone '+i+' should be reached by lava');
+ }
+ for(const i of [5,10]){
+  const s=E.create(3);place(s,i);for(let f=0;f<1800;f++)E.step(s,{},1/120);
+  a.equal(s.rescues,0,'flag stone '+i+' stays safe');
+ }
+});
+test('trecho 3 rests less between eruptions',()=>{
+ const s=E.create(3);place(s,10);E.step(s,{},1/120);a.equal(s.activeSection,2);
+ for(let f=0;f<1200&&!s.lava.shot;f++)E.step(s,{},1/120);a.ok(s.lava.shot);
+ while(s.lava.shot)E.step(s,{},1/120);
+ a.ok(Math.abs(s.lava.cooldown-lava.COOLDOWN[2])<.01);a.ok(lava.COOLDOWN[2]<lava.COOLDOWN[1]);
+});

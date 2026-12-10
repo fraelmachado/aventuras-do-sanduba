@@ -2,7 +2,9 @@
 (function(root){
 'use strict';
 const WARNING=1.05, FLIGHT=1.25, SPLASH=.48;
-const targets=[2,4,7,9,12,14];
+// Trecho 1 teaches with two stones; from trecho 2 on, any stone without a flag can be hit,
+// and trecho 3 rests less between eruptions. Flags and the flask stone are never targets.
+const targets=[2,4,6,7,8,9,11,12,13,14], COOLDOWN=[1.15,1.15,.6];
 function create(){return {shot:null,cooldown:.35,sequence:0};}
 function point(b,u){
  u=Math.max(0,Math.min(1,u));
@@ -35,10 +37,10 @@ function step(s,dt){
   if(old<WARNING+FLIGHT)s.events.push('lavaImpact');
   const t=(b.age-WARNING-FLIGHT)/SPLASH;
   if(t<.55&&touches(p,b.x,b.y-5,18+20*t))return true;
-  if(t>=1){lava.shot=null;lava.cooldown=1.15;}
+  if(t>=1){lava.shot=null;lava.cooldown=COOLDOWN[s.activeSection]??1.15;}
  }
  return false;
 }
-const api={create,step,point,WARNING,FLIGHT,SPLASH};
+const api={create,step,point,targets,COOLDOWN,WARNING,FLIGHT,SPLASH};
 if(typeof module!=='undefined')module.exports=api;else root.SandubaLava=api;
 })(typeof window!=='undefined'?window:globalThis);
