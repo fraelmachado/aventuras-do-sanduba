@@ -23,6 +23,7 @@ test('planilha: mesmas regras do server.py (nome, itens, tempo, pontos, empate)'
   r=p.post({name:'Nina rapidinha demais',items:23,seconds:300});assert.equal(r.rank,1);
   assert.deepEqual(r.top.map(e=>e.name),['Nina rapidin','Bia Lima','Leo']);
   assert.equal(p.post({name:'x',items:25,seconds:86400}).score,0); // nunca negativa
+  assert.equal(p.post({name:'=HYPERLINK(1)',items:0,seconds:86400}).top.some(e=>/^=/.test(e.name)),false); // sem fórmula na planilha
   assert.deepEqual(p.get().top.map(e=>e.name).slice(0,3),['Nina rapidin','Bia Lima','Leo']);
   const n=p.rows.length;
   for(const bad of [{name:'',items:1,seconds:100},{name:'   ',items:1,seconds:100},{name:'x',items:26,seconds:100},{name:'x',items:-1,seconds:100},

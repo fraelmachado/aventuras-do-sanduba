@@ -48,7 +48,7 @@ function doGet() {
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return json({ error: 'dados inválidos' }); }
-  const name = Array.from(String(b.name == null ? '' : b.name).split(/\s+/).filter(Boolean).join(' ')).slice(0, 12).join('');
+  const name = Array.from(String(b.name == null ? '' : b.name).split(/\s+/).filter(Boolean).join(' ').replace(/^[=+\-@\s]+/, '')).slice(0, 12).join(''); // sem = + - @ no início: a planilha leria como fórmula
   const items = b.items, seconds = b.seconds;
   if (!name || !Number.isInteger(items) || items < 0 || items > MAX_ITEMS
       || typeof seconds !== 'number' || !isFinite(seconds) || seconds < 60 || seconds > 86400)
