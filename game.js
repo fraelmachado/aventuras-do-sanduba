@@ -13,7 +13,7 @@
   let run=null; // aventura completa valendo ranking: segundos de física e itens por mundo
   const STORAGE='sanduba-nas-nuvens';
   // Endereço /exec do Apps Script (ver ranking-planilha.gs); vazio usa o server.py local (api/ranking).
-  const RANKING_URL='';
+  const RANKING_URL='https://script.google.com/macros/s/AKfycbyPut7nMPDZ9vIWWWeNqmGSyryD04pBTC1Tp5uoX2kkLASz_5fqfkq8S0uIG5wHQ3pmzQ/exec';
   const ITEM_NAMES=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração','Frasco de Lava'];
   const ITEM_ICONS=['✿','☁','☾','♡','⚗'];
   const CARD_IDS=['world-garden','world-sky','world-night','world-ocean','world-volcano'];

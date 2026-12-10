@@ -16,7 +16,7 @@ function harness({store=storage(),fetch,location,rankingUrl}={}){
  let frame,state,t=0;
  const context={SandubaMusic:require('./music.js'),document,window:{AudioContext:FakeAudio},SandubaRenderer:()=>({ready:Promise.resolve(),resize(){},draw(){}}),SandubaEngine:{create(l){return state=engine.create(l)},step:engine.step,returnToItem:engine.returnToItem,names:engine.names},addEventListener(type,fn){listeners[type]=fn},requestAnimationFrame(fn){frame=fn},Math,JSON,console:{logs:[],info(...a){this.logs.push(a);}}};
  if(store)context.localStorage=store;if(fetch)context.fetch=fetch;if(location)context.location=location;
- vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'game.js'),'utf8').replace("const RANKING_URL='';",`const RANKING_URL=${JSON.stringify(rankingUrl||'')};`),context);
+ vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'game.js'),'utf8').replace(/const RANKING_URL='[^']*';/,`const RANKING_URL=${JSON.stringify(rankingUrl||'')};`),context);
  nodes.start.onclick();
  return {nodes,touches,store,console:context.console,get state(){return state},key(type,code){listeners[type]({code,preventDefault(){}})},blur(){listeners.blur()},tick(n=1){for(let i=0;i<n;i++)frame(t+=1000/120)}};
 }

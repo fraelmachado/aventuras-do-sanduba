@@ -74,6 +74,6 @@ Só entra no ranking a aventura completa: começar pelo jardim (botão inicial o
 
 ### Ranking no GitHub Pages (planilha do Google)
 
-O Pages é estático e não tem `api/ranking`. Lá o ranking usa uma planilha do Google com um Apps Script (`ranking-planilha.gs`, com as mesmas regras do `server.py`). Passo a passo no cabeçalho do arquivo: criar a planilha, colar o script em Extensões → Apps Script, implantar como App da Web (executar como "Eu", acesso "Qualquer pessoa") e colar a URL `/exec` na constante `RANKING_URL` do `game.js`; depois `python3 build.py` e publicar. Enquanto `RANKING_URL` estiver vazia, o jogo usa o `server.py` local.
+O Pages é estático e não tem `api/ranking`. Lá o ranking usa uma planilha do Google com um Apps Script (`ranking-planilha.gs`, com as mesmas regras do `server.py`). Passo a passo no cabeçalho do arquivo: criar a planilha, colar o script em Extensões → Apps Script, implantar como App da Web (executar como "Eu", acesso "Qualquer pessoa") e colar a URL `/exec` na constante `RANKING_URL` do `game.js`; depois `python3 build.py` e publicar. A `RANKING_URL` já aponta para a planilha publicada; vazia, o jogo usa o `server.py` local.
 
 Limitações aceitas: sem anti-trapaça (o navegador envia itens e tempo) e sem filtro de apelidos.
