@@ -46,7 +46,7 @@ A chave atual de `localStorage` é `sanduba-nas-nuvens`; a antiga `pudim-nas-nuv
 É necessário Node.js, Python 3 e `cwebp` para gerar o HTML. Não há dependências npm.
 
 ```sh
-node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs adventure.test.cjs renderer.test.cjs offline.test.cjs ranking.test.cjs
+node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs adventure.test.cjs renderer.test.cjs offline.test.cjs ranking.test.cjs ranking-planilha.test.cjs
 python3 build.py
 ```
 
@@ -71,5 +71,9 @@ PORT=8767 HOST=0.0.0.0 RANKING_DB=/caminho/ranking.db python3 server.py
 ```
 
 Só entra no ranking a aventura completa: começar pelo jardim (botão inicial ou cartão 01) e passar pelos cinco mundos em sequência até o vulcão. Pontos = 3600 + 30 × itens − segundos. Contam os colecionáveis opcionais (estrelas, conchas e foguinhos, até 25); o item especial de cada mundo é obrigatório e não muda a pontuação. O tempo conta só a física em jogo: pausas, janelas e a animação de descanso ficam de fora. Repetir uma fase no meio da aventura substitui os itens dela e soma o tempo. Ao pegar o frasco com lava, o jogador digita um apelido de até 12 letras. O ranking é público e único; o botão 🏆 na tela inicial mostra os dez primeiros. No HTML offline (aberto como arquivo), a aventura termina com o final normal, sem pedir apelido. Servido pelo `server.py` mas sem conseguir enviar, o jogo avisa e o jogador pode tentar de novo ou voltar ao início. O servidor publica só os arquivos do jogo (`PUBLIC` em `server.py`); documentos, testes, prompts e o banco ficam inacessíveis.
+
+### Ranking no GitHub Pages (planilha do Google)
+
+O Pages é estático e não tem `api/ranking`. Lá o ranking usa uma planilha do Google com um Apps Script (`ranking-planilha.gs`, com as mesmas regras do `server.py`). Passo a passo no cabeçalho do arquivo: criar a planilha, colar o script em Extensões → Apps Script, implantar como App da Web (executar como "Eu", acesso "Qualquer pessoa") e colar a URL `/exec` na constante `RANKING_URL` do `game.js`; depois `python3 build.py` e publicar. A `RANKING_URL` já aponta para a planilha publicada; vazia, o jogo usa o `server.py` local.
 
 Limitações aceitas: sem anti-trapaça (o navegador envia itens e tempo) e sem filtro de apelidos.

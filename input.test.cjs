@@ -9,14 +9,14 @@ function FakeAudio(){
   createGain(){return {gain:param(),connect(){},disconnect(){}};},
   createOscillator(){return {type:'',frequency:param(),connect(){},disconnect(){},start(){},stop(){},onended:null};}};
 }
-function harness({store=storage(),fetch,location}={}){
+function harness({store=storage(),fetch,location,rankingUrl}={}){
  const listeners={},nodes={},touches=['left','right','jump'].map((key)=>node('touch-'+key,{key}));
  function node(id,dataset={}){return {id,dataset,hidden:false,disabled:false,style:{},textContent:'',innerHTML:'',attributes:{},classList:{add(){},remove(){},toggle(){}},firstElementChild:{style:{}},events:{},focus(){},setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k]},addEventListener(type,fn){this.events[type]=fn;},setPointerCapture(){},querySelectorAll(){return []}};}
  const document={getElementById(id){return nodes[id]??=node(id)},querySelectorAll(){return touches},querySelector(selector){return selector==='[data-key="jump"]'?touches[2]:null},addEventListener(type,fn){listeners[type]=fn},body:{dataset:{},classList:{add(){},remove(){}}}};
  let frame,state,t=0;
  const context={SandubaMusic:require('./music.js'),document,window:{AudioContext:FakeAudio},SandubaRenderer:()=>({ready:Promise.resolve(),resize(){},draw(){}}),SandubaEngine:{create(l){return state=engine.create(l)},step:engine.step,returnToItem:engine.returnToItem,names:engine.names},addEventListener(type,fn){listeners[type]=fn},requestAnimationFrame(fn){frame=fn},Math,JSON,console:{logs:[],info(...a){this.logs.push(a);}}};
  if(store)context.localStorage=store;if(fetch)context.fetch=fetch;if(location)context.location=location;
- vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'game.js'),'utf8'),context);
+ vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'game.js'),'utf8').replace(/const RANKING_URL='[^']*';/,`const RANKING_URL=${JSON.stringify(rankingUrl||'')};`),context);
  nodes.start.onclick();
  return {nodes,touches,store,console:context.console,get state(){return state},key(type,code){listeners[type]({code,preventDefault(){}})},blur(){listeners.blur()},tick(n=1){for(let i=0;i<n;i++)frame(t+=1000/120)}};
 }
@@ -198,4 +198,24 @@ test('HTML offline termina a aventura com o final normal, sem pedir apelido',()=
  for(let level=0;level<5;level++){finish(h);if(level<4)h.nodes.continue.onclick();}
  assert.equal(h.nodes['modal-title'].textContent,'Frasco de lava encontrado!');assert.equal(h.nodes['rank-name'].hidden,true);
  assert.equal(h.nodes.continue.textContent,'Começar outra aventura');
+});
+test('ranking pela planilha: POST simples sem Content-Type e erro do script vira falha',async()=>{
+ const calls=[];let reply={rank:2,score:3900,top:[{name:'Bia',items:2,seconds:9,score:3900}]};
+ const h=harness({rankingUrl:'https://script.google.com/macros/s/ID/exec',fetch:async(url,opt)=>{calls.push([url,opt]);return {ok:true,json:async()=>reply};}});
+ h.tick();for(let level=0;level<5;level++){finish(h);if(level<4)h.nodes.continue.onclick();}
+ h.nodes['rank-name'].value='Bia';await h.nodes.continue.onclick();
+ assert.equal(calls[0][0],'https://script.google.com/macros/s/ID/exec');assert.equal(calls[0][1].method,'POST');
+ assert.equal(calls[0][1].headers,undefined);assert.equal(JSON.parse(calls[0][1].body).name,'Bia');
+ assert.equal(h.nodes['modal-title'].textContent,'Você ficou em 2º lugar!');
+ // com {error}, o envio falha e o aviso aparece
+ const h2=harness({rankingUrl:'https://x/exec',fetch:async()=>({ok:true,json:async()=>({error:'dados inválidos'})})});
+ h2.tick();for(let level=0;level<5;level++){finish(h2);if(level<4)h2.nodes.continue.onclick();}
+ h2.nodes['rank-name'].value='Bia';await h2.nodes.continue.onclick();
+ assert.ok(h2.nodes['modal-copy'].textContent.includes('Não foi possível enviar'));
+});
+test('ranking sem RANKING_URL continua usando api/ranking com JSON',async()=>{
+ const calls=[];const h=harness({fetch:async(url,opt)=>{calls.push([url,opt]);return {ok:true,json:async()=>({rank:1,score:1,top:[]})};}});
+ h.tick();for(let level=0;level<5;level++){finish(h);if(level<4)h.nodes.continue.onclick();}
+ h.nodes['rank-name'].value='Bia';await h.nodes.continue.onclick();
+ assert.equal(calls[0][0],'api/ranking');assert.equal(calls[0][1].headers['Content-Type'],'application/json');
 });
