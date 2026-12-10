@@ -48,6 +48,7 @@
     modal('Frasco de lava encontrado!',`${copy}\nAventura completa: ${items} itens em ${mmss(seconds)}.\nEscreva seu apelido para entrar no ranking.`,'Enviar ao ranking',send,'🏆','FIM DA AVENTURA');
     $('rank-name').hidden=false;$('rank-name').focus({preventScroll:true});
     async function send(){
+      if($('continue').disabled)return; // Enter no apelido não envia duas vezes
       const name=$('rank-name').value.trim();if(!name)return $('rank-name').focus();
       $('continue').disabled=true;
       try{
@@ -155,7 +156,9 @@
     const best=saved.worlds[state.level]||{stars:0,item:false,complete:false};
     saved.worlds[state.level]={stars:Math.max(best.stars,n),item:true,complete:true};save();cards();
     const end=state.level===4;
-    if(end&&run&&[0,1,2,3,4].every(i=>run.items[i]!=null))return offerRanking('Você atravessou a cratera e pegou o frasco com lava.');
+    // O HTML offline (file:) não tem servidor: termina com o final normal, sem pedir apelido.
+    const online=typeof location==='undefined'||location.protocol!=='file:';
+    if(end&&run&&online&&[0,1,2,3,4].every(i=>run.items[i]!=null))return offerRanking('Você atravessou a cratera e pegou o frasco com lava.');
     modal(end?'Frasco de lava encontrado!':state.level===0?'O jardim é seu!':state.level===1?'Que voo bonito!':state.level===2?'As estrelas são suas!':'O recife é seu!',
       end?`Você atravessou a cratera e pegou o frasco com lava.\n${results.reduce((a,r)=>a+(r?.stars||0),0)} colecionáveis nesta aventura.\nUm beijinho para guardar no coração. ♡`:
       `${n} de 5 ${state.level===3?'conchas':'estrelas'} · ${state.item.name} encontrada!\n${n===5?'Todas as descobertas desta fase são suas.':'Você pode voltar para descobrir outros caminhos.'}`,

@@ -6,11 +6,14 @@
 import json, os, sqlite3, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent
 MAX_ITEMS = 25      # 5 colecionáveis opcionais em cada um dos 5 mundos (o item especial é obrigatório e não conta)
 ITEM_SECONDS = 30   # cada item vale 30 segundos
+# Só o que o navegador precisa para jogar. Documentos, testes, prompts e o próprio servidor ficam de fora.
+PUBLIC = {'index.html', 'style.css', 'favicon.ico', 'Sanduba nas Nuvens.html', 'assets.js', 'lava.js',
+          'eruption-art.js', 'renderer.js', 'worlds.js', 'engine.js', 'music.js', 'game.js'}
 BASE = 3600         # ponytail: base só para os pontos não ficarem negativos; não muda a ordem
 
 lock = threading.Lock()
@@ -55,9 +58,10 @@ class Handler(SimpleHTTPRequestHandler):
         if path == '/api/ranking':
             with lock:
                 return self.json(200, {'top': top()})
-        # não servir .git, o banco nem outros arquivos ocultos
-        if any(part.startswith('.') for part in path.split('/')) or '.db' in path:
+        name = path.lstrip('/') or 'index.html'
+        if name not in PUBLIC:
             return self.send_error(404)
+        self.path = '/' + quote(name)
         return super().send_head()
 
     def do_POST(self):
@@ -83,5 +87,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     host, port = os.environ.get('HOST', '127.0.0.1'), int(os.environ.get('PORT', 8767))
-    print(f'Sanduba nas Nuvens em http://{host}:{port}/index.html')
+    print(f'As aventuras do Sanduba em http://{host}:{port}/index.html')
     ThreadingHTTPServer((host, port), Handler).serve_forever()

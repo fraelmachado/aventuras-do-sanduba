@@ -22,6 +22,9 @@ test('servidor guarda o ranking, ordena por pontos e recusa dados inválidos',as
     assert.equal((await post(bad)).status,400);
   assert.equal((await fetch(url)).status,200);
   assert.equal((await(await fetch(url)).json()).top.length,3);
-  assert.equal((await fetch(`http://127.0.0.1:${port}/.git/HEAD`)).status,404);
+  for(const hidden of ['.git/HEAD','AGENTS.md','docs/sessao-de-teste.md','server.py','r.db','assets/PROMPTS.md','../etc/passwd'])
+    assert.equal((await fetch(`http://127.0.0.1:${port}/${hidden}`)).status,404,hidden);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/`)).status,200);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/Sanduba%20nas%20Nuvens.html`)).status,200);
   assert.equal((await fetch(`http://127.0.0.1:${port}/index.html`)).status,200);
 });
