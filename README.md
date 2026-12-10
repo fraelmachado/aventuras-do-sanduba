@@ -81,7 +81,7 @@ A primeira versão tinha gráficos geométricos e fases repetitivas. Após feedb
 Necessário apenas para desenvolvimento: Node.js com suporte a `node:test`, Python 3 e `cwebp` (`brew install webp`). Não há pacotes npm para instalar. A validação anterior usou Node 22 e cwebp 1.6.
 
 ```sh
-node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs
+node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs ranking.test.cjs
 python3 build.py
 python3 build.py --zip ./Sanduba-nas-Nuvens.zip
 ```
@@ -143,3 +143,15 @@ A touquinha lilás com estrela e pompom substitui o lacinho como item opcional. 
 O quarto cartão abre direto na fase. As dezesseis pedras formam três trechos com bandeirinhas. Sete oscilam e carregam o personagem. Use o salto variável para atravessar. Um dos cinco foguinhos fica acima da segunda bandeirinha. A conclusão acontece ao tocar o frasco, mesmo sem coletar foguinhos. O cartão guarda a melhor contagem. Não há touquinha nem guarda-chuva no vulcão.
 
 A cratera lança lava sobre as pedras da trilha. A marca aparece 1,05 s antes do disparo, e a bola leva 1,25 s para chegar. A trajetória é fixada ao surgir o aviso. A dificuldade cresce por trecho: no primeiro, só duas pedras recebem lava; a partir do segundo, qualquer pedra sem bandeirinha pode ser alvo; no terceiro, o intervalo entre erupções cai de 1,15 s para 0,6 s. O aviso tem um anel grosso e um marcador "!" acima da pedra, a bola tem contorno creme e o céu escurece levemente durante cada erupção. Contato com a bola ou o centro do impacto devolve Sanduba à última bandeirinha e preserva os foguinhos. As bandeiras são refúgios seguros. Para gerar também a versão que entra direto na fase, use `python3 build.py --volcano-preview Vulcao-das-Brasas.html`.
+
+## Ranking online
+
+`server.py` serve o jogo e o ranking (Python puro, SQLite em `ranking.db`, fora do git):
+
+```sh
+PORT=8767 HOST=0.0.0.0 RANKING_DB=/caminho/ranking.db python3 server.py
+```
+
+Só entra no ranking a aventura completa: começar pelo jardim (botão inicial ou cartão 01) e passar pelos quatro mundos em sequência. Pontos = 3600 + 30 × itens − segundos (23 itens possíveis: estrelas, touquinhas e foguinhos). O tempo conta só a física em jogo: pausas, janelas e a animação de descanso ficam de fora. Repetir uma fase no meio da aventura substitui os itens dela e soma o tempo. Ao concluir o vulcão, o jogador digita um apelido de até 12 letras. O ranking é público e único; o botão 🏆 na tela inicial mostra os dez primeiros. Sem rede (ou no HTML offline), o jogo continua normal e o ranking avisa que precisa de internet.
+
+Limitações aceitas: sem anti-trapaça (o navegador envia itens e tempo) e sem filtro de apelidos.

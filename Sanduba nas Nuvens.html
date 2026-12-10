@@ -22,6 +22,7 @@ body[data-world="2"] .level-label strong{color:#786095}body[data-world="3"] .lev
 @media(max-width:850px){.worlds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:550px) and (orientation:landscape){body:not(.playing) .worlds{display:grid}}
 body[data-world="4"] #mechanic{color:#773e27}
+#rank-name{display:block;width:100%;margin-top:16px;padding:12px 14px;border:1px solid #d9cbb8;border-radius:14px;font:inherit;font-size:16px;text-align:center;background:#fffdf6;color:inherit}
 
 </style></head>
 <body>
@@ -31,11 +32,11 @@ body[data-world="4"] #mechanic{color:#773e27}
  <div id="play-area"><section class="game" aria-label="Sanduba nas Nuvens">
  <canvas id="world" width="1100" height="650" aria-label="Jogo de plataforma. Use as setas para andar e espaço para pular."></canvas>
  <div id="home" class="screen home">
-   <div class="intro"><span class="tag">QUATRO MUNDOS, UMA GRANDE AMIZADE</span><h1>Sanduba<br>nas <em>Nuvens</em><span class="title-star">✦</span></h1><p>Pule pelo jardim. Flutue nas nuvens.<br>Acenda as estrelas e explore o vulcão.</p><button id="start" class="primary">Entrar no jardim <span>→</span></button><button id="sound-home" class="secondary sound-home">♫ Ligar a música</button><div class="home-hint">Explore, tente de novo, descubra seu caminho.</div></div>
+   <div class="intro"><span class="tag">QUATRO MUNDOS, UMA GRANDE AMIZADE</span><h1>Sanduba<br>nas <em>Nuvens</em><span class="title-star">✦</span></h1><p>Pule pelo jardim. Flutue nas nuvens.<br>Acenda as estrelas e explore o vulcão.</p><button id="start" class="primary">Entrar no jardim <span>→</span></button><button id="sound-home" class="secondary sound-home">♫ Ligar a música</button> <button id="ranking-home" class="secondary sound-home">🏆 Ranking</button><div class="home-hint">Explore, tente de novo, descubra seu caminho.</div></div>
    <div class="hello">Oi! Eu sou o Sanduba <span>♡</span></div><span class="hero-caption">FOFINHO. CURIOSO. PRONTO PARA EXPLORAR.</span>
  </div>
  <div id="hud" hidden><div class="level-label"><small id="level-number">MUNDO 01 / 04</small><strong id="level-name"></strong></div><div class="hud-right"><span id="counter" aria-label="Estrelas coletadas">★ 0 / 5</span><span id="bow-status" title="Touquinha escondida" aria-label="Touquinha escondida"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTIwIDEwMCI+CjxkZWZzPgogPGxpbmVhckdyYWRpZW50IGlkPSJjbG90aCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNlNWQ5ZjUiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjYmZhNGRkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOTA3NGI1Ii8+PC9saW5lYXJHcmFkaWVudD4KIDxsaW5lYXJHcmFkaWVudCBpZD0iY3VmZiIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmNGViIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZGRkMGU5Ii8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cGF0aCBkPSJNMTkgNzZDMjEgNTEgMzIgMjEgNTEgMTZDNzYgNyA3OSAyOSA4NSAzOVE5MyA1MiAxMDUgNDhROTkgNjkgODAgNTRMODAgNzlaIiBmaWxsPSJ1cmwoI2Nsb3RoKSIgc3Ryb2tlPSIjOGI3MGE2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTI4IDcwUTMyIDM0IDUxIDI0TTY2IDI4UTY1IDQ2IDgwIDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmM2U5ZmIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNiIvPgo8cGF0aCBkPSJNNTMgNDBMNTYgNDdMNjQgNDhMNTggNTNMNjAgNjFMNTMgNTdMNDYgNjFMNDggNTNMNDIgNDhMNTAgNDdaIiBmaWxsPSIjZmZlNGE2IiBzdHJva2U9IiNjOGE5NzUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjxyZWN0IHg9IjE0IiB5PSI3MyIgd2lkdGg9IjcxIiBoZWlnaHQ9IjE4IiByeD0iOCIgZmlsbD0idXJsKCNjdWZmKSIgc3Ryb2tlPSIjYTM4YmI4IiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cGF0aCBkPSJNMjIgODBINzciIHN0cm9rZT0iI2MxYWZkMSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjIgNCIgZmlsbD0ibm9uZSIvPgo8Y2lyY2xlIGN4PSIxMDUiIGN5PSI1MSIgcj0iMTAiIGZpbGw9IiNmZmY0ZWQiIHN0cm9rZT0iI2M5YjRkOSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHBhdGggZD0iTTEwMSA0N0wxMDggNTVNMTA4IDQ3TDEwMSA1NSIgc3Ryb2tlPSIjZTNkNWVjIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="" width="28" height="24"></span><button id="sound" aria-label="Ativar som" title="Ativar som">♫</button><button id="fullscreen" aria-label="Tela cheia" title="Tela cheia">⛶</button><button id="pause" aria-label="Pausar" title="Pausar">Ⅱ</button></div><div id="mechanic"></div><div id="progress"><i></i></div></div>
- <div id="modal" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden><div class="modal-card"><span id="modal-icon">☁</span><p class="tag" id="modal-tag"></p><h2 id="modal-title"></h2><p id="modal-copy"></p><button class="primary" id="continue"></button><button class="secondary" id="replay" hidden>Explorar esta fase outra vez</button><button class="secondary" id="home-button">Voltar ao início</button></div></div>
+ <div id="modal" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden><div class="modal-card"><span id="modal-icon">☁</span><p class="tag" id="modal-tag"></p><h2 id="modal-title"></h2><p id="modal-copy"></p><input id="rank-name" maxlength="12" placeholder="Seu apelido" autocomplete="nickname" aria-label="Seu apelido para o ranking" hidden><button class="primary" id="continue"></button><button class="secondary" id="replay" hidden>Explorar esta fase outra vez</button><button class="secondary" id="home-button">Voltar ao início</button></div></div>
  <div id="toast" role="status"></div>
  </section>
  <div id="touch" hidden><div><button data-key="left" aria-label="Andar para a esquerda">←</button><button data-key="right" aria-label="Andar para a direita">→</button></div><span class="touch-tip" id="touch-tip">TOQUE: SALTO CURTO<br>SEGURE: SALTO ALTO</span><button data-key="jump" class="jump">Pular ↑</button></div>
@@ -722,12 +723,35 @@ const api={create,step,names};if(typeof module!=='undefined')module.exports=api;
   let pausedMode='playing';
   let state=null, mode='home', last=0, clock=0, accumulator=0;
   let muted=true, audio=null, toastUntil=0, modalAction=null, results=[], particles=[];
+  let run=null; // aventura completa valendo ranking: segundos de física e itens por mundo
   const STORAGE='sanduba-nas-nuvens';
   // ponytail: lê a chave antiga como reserva para não perder o progresso de quem jogou antes do rename; o próximo save() já grava na chave nova. Remover quando ninguém mais tiver save antigo.
   function load(){try{return {worlds:[],sound:false,...JSON.parse(localStorage.getItem(STORAGE)||localStorage.getItem('pudim-nas-nuvens')||'{}')};}catch{return {worlds:[],sound:false};}}
   function save(){try{localStorage.setItem(STORAGE,JSON.stringify(saved));}catch{}}
   const saved=load();
   function cards(){for(let i=0;i<4;i++){const w=saved.worlds[i];$('stars-'+i).textContent=w?i===3?`🔥 ${w.stars} / 5`:'★'.repeat(w.stars)+'☆'.repeat(5-w.stars)+(w.bow?' · Touquinha':''):'';}}
+
+  const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  function rankingText(top){return top.length?top.map((r,i)=>`${i+1}º ${r.name} · ${r.score} pontos (${r.items} itens · ${mmss(r.seconds)})`).join('\n'):'Ninguém no ranking ainda. Seja o primeiro!';}
+  async function api(body){
+    const r=await fetch('api/ranking',body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error(r.status);return r.json();
+  }
+  function adventure(level){results=[];run=level===0?{seconds:0,items:[]}:null;start(level);}
+  function offerRanking(copy){
+    const items=run.items.reduce((a,b)=>a+b,0),seconds=run.seconds;
+    modal('Aventura completa!',`${copy}\n\n${items} itens em ${mmss(seconds)}.\nEscreva seu apelido para entrar no ranking.`,'Enviar ao ranking',send,'🏆','QUATRO MUNDOS CONCLUÍDOS');
+    $('rank-name').hidden=false;$('rank-name').focus({preventScroll:true});
+    async function send(){
+      const name=$('rank-name').value.trim();if(!name)return $('rank-name').focus();
+      $('continue').disabled=true;
+      try{
+        const r=await api({name,items,seconds});run=null;
+        modal(`Você ficou em ${r.rank}º lugar!`,`${r.score} pontos.\n\n${rankingText(r.top)}`,'Começar outra aventura',()=>adventure(0),'🏆','RANKING DA AVENTURA');
+      }catch{$('modal-copy').textContent='Não foi possível enviar agora. Confira a internet e tente de novo.';}
+      $('continue').disabled=false;
+    }
+  }
 
   function ensureAudio() {
     audio ||= new (window.AudioContext||window.webkitAudioContext)();
@@ -799,7 +823,7 @@ const api={create,step,names};if(typeof module!=='undefined')module.exports=api;
   }
   function modal(title,copy,button,action,icon='☁',tag='UM RESPIRO NA AVENTURA') {
     $('modal-title').textContent=title;$('modal-copy').textContent=copy;$('continue').textContent=button;
-    $('modal-icon').textContent=icon;$('modal-tag').textContent=tag;$('modal').hidden=false;
+    $('modal-icon').textContent=icon;$('rank-name').hidden=true;$('modal-tag').textContent=tag;$('modal').hidden=false;
     $('help').disabled=true;$('replay').hidden=mode!=='result';modalAction=action;clearKeys();
     $('continue').focus({preventScroll:true});
   }
@@ -818,11 +842,13 @@ const api={create,step,names};if(typeof module!=='undefined')module.exports=api;
   function complete() {
     mode='result';const n=state.stars.filter(s=>s.taken).length;
     results[state.level]={stars:n,bow:!!state.bow?.taken};
+    if(run)run.items[state.level]=n+(state.bow?.taken?1:0);
     const best=saved.worlds[state.level]||{stars:0,bow:false};
     saved.worlds[state.level]={stars:Math.max(best.stars,n),bow:best.bow||!!state.bow?.taken};save();cards();
     if(state.level===3){
+      if(run&&[0,1,2,3].every(i=>run.items[i]!=null))return offerRanking(`Você atravessou a cratera e pegou o frasco com lava.\n${n} de 5 foguinhos coletados.`);
       modal('Frasco de lava encontrado!',`Você atravessou a cratera e pegou o frasco com lava.\n${n} de 5 foguinhos coletados.`,
-        'Começar outra aventura',()=>{results=[];start(0);},'🌋','VULCÃO CONCLUÍDO');return;
+        'Começar outra aventura',()=>adventure(0),'🌋','VULCÃO CONCLUÍDO');return;
     }
     const night=state.level===2;
     modal(night?'Bons sonhos, Sanduba!':state.level===0?'O jardim é seu!':'Que salto bonito!',
@@ -851,11 +877,18 @@ const api={create,step,names};if(typeof module!=='undefined')module.exports=api;
       if(event==='win'){state.endingTime=0;mode='ending';clearKeys();notify(state.level===3?'Você pegou o frasco com lava!':'Hora de um descanso, Sanduba…',4);}
     }
   }
-  $('start').onclick=()=>{results=[];start();};
-  $('world-garden').onclick=()=>{results=[];start(0);};
-  $('world-sky').onclick=()=>{results=[];start(1);};
-  $('world-volcano').onclick=()=>{results=[];start(3);};
-  $('world-night').onclick=()=>{results=[];start(2);};
+  $('start').onclick=$('world-garden').onclick=()=>adventure(0);
+  $('world-sky').onclick=()=>adventure(1);
+  $('world-volcano').onclick=()=>adventure(3);
+  $('world-night').onclick=()=>adventure(2);
+  $('rank-name').onkeydown=e=>{if(e.key==='Enter')modalAction?.();};
+  $('ranking-home').onclick=async()=>{
+    mode='ranking';
+    const close=()=>{mode='home';$('modal').hidden=true;$('start').focus({preventScroll:true});};
+    modal('Ranking da aventura','Carregando…','Fechar',close,'🏆','MAIS ITENS NO MENOR TEMPO');
+    const text=await api().then(r=>rankingText(r.top),()=>'O ranking precisa de internet. Tente de novo mais tarde.');
+    if(modalAction===close)$('modal-copy').textContent=text;
+  };
   $('continue').onclick=()=>modalAction?.();$('home-button').onclick=home;$('pause').onclick=pause;
   $('replay').onclick=()=>start(state.level);
   $('sound').onclick=$('sound-home').onclick=()=>setSound(muted);
@@ -873,7 +906,7 @@ const api={create,step,names};if(typeof module!=='undefined')module.exports=api;
   addEventListener('keydown',e=>{
     if(e.code==='Escape'){if(mode==='playing'||mode==='ending')pause();else if(mode==='paused')resume();return;}
     if(e.code==='Tab'&&!$('modal').hidden) {
-      const buttons=[...$('modal').querySelectorAll('button')].filter(b=>!b.hidden&&!b.disabled);
+      const buttons=[...$('modal').querySelectorAll('button,input')].filter(b=>!b.hidden&&!b.disabled);
       const first=buttons[0],last=buttons.at(-1);
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
@@ -897,7 +930,7 @@ const api={create,step,names};if(typeof module!=='undefined')module.exports=api;
     if(mode==='playing') {
       accumulator+=dt;
       while(accumulator>=1/120&&mode==='playing') {
-        SandubaEngine.step(state,keys,1/120);keys.jump=false;accumulator-=1/120;events();
+        SandubaEngine.step(state,keys,1/120);keys.jump=false;accumulator-=1/120;if(run)run.seconds+=1/120;events();
       }
       hud();
     }

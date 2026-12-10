@@ -19,3 +19,4 @@ body[data-world="2"] .level-label strong{color:#786095}body[data-world="3"] .lev
 @media(max-width:850px){.worlds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:550px) and (orientation:landscape){body:not(.playing) .worlds{display:grid}}
 body[data-world="4"] #mechanic{color:#773e27}
+#rank-name{display:block;width:100%;margin-top:16px;padding:12px 14px;border:1px solid #d9cbb8;border-radius:14px;font:inherit;font-size:16px;text-align:center;background:#fffdf6;color:inherit}

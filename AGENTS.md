@@ -53,7 +53,7 @@ Decisões de 2026-09-12:
 
 1. Entenda o pedido mais recente e inspecione somente os módulos envolvidos.
 2. Para mudanças de comportamento, acrescente testes relevantes e execute-os. Não reescreva o jardim sem necessidade.
-3. Execute `node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs`.
+3. Execute `node --test engine.test.cjs input.test.cjs worlds.test.cjs music.test.cjs ranking.test.cjs`.
 4. Para mudanças visuais ou de controles, confira no navegador em computador e largura móvel; verifique console, menus e proporção do Canvas. Rotas automáticas não comprovam a qualidade da experiência.
 5. Execute `python3 build.py`. Se for entregar o ZIP, execute `python3 build.py --zip ./Sanduba-nas-Nuvens.zip`.
 6. Teste o HTML independente final quando houver mudanças de empacotamento ou recursos.
@@ -121,3 +121,7 @@ O nome aprovado agora é **Sanduba**, e o título visível é **Sanduba nas Nuve
 O fundo laranja é `assets/vulcao.png`. A rota usa pedras flutuantes, cinco foguinhos opcionais e o frasco com lava obrigatório. A fase usa salto variável, sem guarda-chuva ou touquinha. O frasco conclui por contato e substitui a caminha na animação de vitória. Internamente os foguinhos reutilizam `stars` na partida e no progresso salvo, e `bow` é nulo na partida. Preserve os saves das fases anteriores.
 
 A lava do vulcão usa o relógio da física em `lava.js`. `eruption-art.js` projeta a saída da cratera ao fundo e desenha o trecho perigoso nas mesmas coordenadas da colisão. Pausas congelam as duas partes. As pedras de checkpoint e a do frasco não são alvos. Dificuldade progressiva aprovada: trecho 1 mira só as pedras 2 e 4; dos trechos 2 e 3 em diante, qualquer pedra sem bandeirinha; o trecho 3 usa intervalo de 0,6 s entre erupções (`COOLDOWN` em `lava.js`). O aviso (1,05 s) e o voo (1,25 s) não mudaram. Visual de leitura: anel grosso, marcador "!", contorno creme na bola e céu escurecido durante a erupção. Em celular deitado, a dica (`#toast`) fica no alto para não cobrir as pedras. O HTML direto usa o mesmo código do jogo, com `data-entry="volcano"`.
+
+## Ranking online (2026-12-10)
+
+Pedido do usuário: ranking online, público e único, da aventura completa, com apelido. Exceção aprovada à regra de não depender de rede: só o ranking usa rede; jogar continua offline. `server.py` (biblioteca padrão, SQLite) serve os arquivos e `GET/POST /api/ranking`; a pontuação é calculada no servidor (3600 + 30 × itens − segundos). Em `game.js`, `run` só existe quando a aventura começa pelo jardim (`adventure(0)`); o tempo soma 1/120 s por passo de física. O servidor não serve arquivos ocultos nem `.db`. Hospedagem ainda não escolhida.

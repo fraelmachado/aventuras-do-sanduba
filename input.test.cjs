@@ -9,13 +9,13 @@ function FakeAudio(){
   createGain(){return {gain:param(),connect(){},disconnect(){}};},
   createOscillator(){return {type:'',frequency:param(),connect(){},disconnect(){},start(){},stop(){},onended:null};}};
 }
-function harness({store=storage()}={}){
+function harness({store=storage(),fetch}={}){
  const listeners={},nodes={},touches=['left','right','jump'].map((key)=>node('touch-'+key,{key}));
  function node(id,dataset={}){return {id,dataset,hidden:false,disabled:false,style:{},textContent:'',innerHTML:'',classList:{add(){},remove(){},toggle(){}},firstElementChild:{style:{}},events:{},focus(){},setAttribute(){},addEventListener(type,fn){this.events[type]=fn;},setPointerCapture(){},querySelectorAll(){return []}};}
  const document={getElementById(id){return nodes[id]??=node(id)},querySelectorAll(){return touches},addEventListener(type,fn){listeners[type]=fn},body:{dataset:{},classList:{add(){},remove(){}}}};
  let frame,state,t=0;
  const context={SandubaMusic:require('./music.js'),document,window:{AudioContext:FakeAudio},SandubaRenderer:()=>({ready:Promise.resolve(),resize(){},draw(){}}),SandubaEngine:{create(l){return state=engine.create(l)},step:engine.step},addEventListener(type,fn){listeners[type]=fn},requestAnimationFrame(fn){frame=fn},Math,JSON,console:{logs:[],info(...a){this.logs.push(a);}}};
- if(store)context.localStorage=store;
+ if(store)context.localStorage=store;if(fetch)context.fetch=fetch;
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'game.js'),'utf8'),context);
  nodes.start.onclick();
  return {nodes,touches,store,console:context.console,get state(){return state},key(type,code){listeners[type]({code,preventDefault(){}})},blur(){listeners.blur()},tick(n=1){for(let i=0;i<n;i++)frame(t+=1000/120)}};
@@ -100,4 +100,22 @@ test('pause freezes the eruption and its warning resumes at the same instant',()
  const b=h.state.lava.shot;assert.ok(b);
  h.nodes.pause.onclick();const age=b.age;h.tick(360);assert.equal(b.age,age);
  h.nodes.continue.onclick();h.tick(10);assert.ok(b.age>age);
+});
+test('aventura completa nos quatro mundos envia apelido, itens e tempo ao ranking',async()=>{
+ const sent=[],h=harness({fetch:async(url,opt)=>{sent.push(JSON.parse(opt.body));return {ok:true,json:async()=>({rank:1,score:4000,top:[{name:'Bia',items:2,seconds:9,score:4000}]})};}});
+ for(let level=0;level<4;level++){
+  h.tick();const s=h.state,q=s.platforms[s.goal.platform];
+  if(level===0)s.stars[0].taken=true;if(level===1)s.bow.taken=true;
+  Object.assign(s.player,{x:s.goal.x,y:q.y-64,grounded:true,support:s.goal.platform});h.tick(600);
+  if(level<3)h.nodes.continue.onclick();
+ }
+ assert.equal(h.nodes['modal-title'].textContent,'Aventura completa!');assert.equal(h.nodes['rank-name'].hidden,false);
+ h.nodes['rank-name'].value='  Bia ';await h.nodes.continue.onclick();
+ assert.equal(sent.length,1);assert.equal(sent[0].name,'Bia');assert.equal(sent[0].items,2);assert.ok(sent[0].seconds>0&&sent[0].seconds<1);
+ assert.equal(h.nodes['modal-title'].textContent,'Você ficou em 1º lugar!');assert.ok(h.nodes['modal-copy'].textContent.includes('1º Bia · 4000 pontos'));
+});
+test('aventura começada fora do jardim não oferece ranking',()=>{
+ const h=harness();h.nodes['world-volcano'].onclick();h.tick();const s=h.state,q=s.platforms[s.goal.platform];
+ Object.assign(s.player,{x:s.goal.x,y:q.y-64,grounded:true,support:s.goal.platform});h.tick(600);
+ assert.equal(h.nodes['modal-title'].textContent,'Frasco de lava encontrado!');
 });
