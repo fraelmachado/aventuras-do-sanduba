@@ -91,16 +91,19 @@ test('missing item offers an accessible shortcut back before the detour',()=>{
  assert.ok(h.nodes['return-item'].textContent.includes('Flor Dourada'));
  h.nodes['return-item'].onclick();assert.ok(s.player.x<s.item.x);assert.equal(h.nodes['return-item'].hidden,true);
 });
-test('all four worlds unlock in order and the reef ends the adventure',()=>{
+test('all five worlds unlock in order and the volcano ends the adventure',()=>{
  const h=harness();h.tick();
- for(let level=0;level<3;level++){
+ for(let level=0;level<4;level++){
+  if(level===3)assert.ok(h.nodes['touch-tip'].innerHTML.includes('SUBIR'));
   finish(h);
-  assert.equal(h.nodes[['world-sky','world-night','world-ocean'][level]].getAttribute('aria-disabled'),'false');
+  assert.equal(h.nodes[['world-sky','world-night','world-ocean','world-volcano'][level]].getAttribute('aria-disabled'),'false');
+  if(level===3){assert.equal(h.nodes.continue.textContent,'Explorar o vulcão →');assert.notEqual(h.nodes['modal-tag'].textContent,'FIM DA AVENTURA');}
   h.nodes.continue.onclick();assert.equal(h.state.level,level+1);
  }
- assert.ok(h.nodes['touch-tip'].innerHTML.includes('SUBIR'));
- finish(h);assert.equal(h.nodes['modal-title'].textContent,'A aventura brilhou, Sanduba!');
- assert.ok(h.nodes['modal-copy'].textContent.includes('Pérola-Coração'));
+ assert.match(h.nodes['touch-tip'].innerHTML,/SALTO/);
+ finish(h);assert.equal(h.nodes['modal-title'].textContent,'Frasco de lava encontrado!');
+ assert.ok(h.nodes['modal-copy'].textContent.includes('frasco com lava'));
+ assert.equal(h.nodes['modal-tag'].textContent,'FIM DA AVENTURA');assert.equal(h.nodes.continue.textContent,'Começar outra aventura');
  h.nodes.continue.onclick();assert.equal(h.state.level,0);
 });
 test('reef movement and celebration freeze during pause',()=>{
@@ -131,4 +134,43 @@ test('meeting an ocean animal returns to the buoy with a clear message',()=>{
  assert.equal(s.player.x,s.checkpoints[1].x);
  assert.ok(h.nodes.toast.textContent.includes('boia'));
  assert.equal(h.console.logs.length,0);
+});
+
+const reefDone={worlds:[0,1,2,3].map(()=>({stars:0,item:true,complete:true}))};
+test('volcano stays locked until the reef is complete, then keeps five worlds in the save',()=>{
+ const none=harness();assert.equal(none.nodes['world-volcano'].getAttribute('aria-disabled'),'true');
+ none.nodes['world-volcano'].onclick();assert.equal(none.state.level,0);assert.ok(none.nodes.toast.textContent.includes('Recife'));
+ const three=harness({store:storage({'sanduba-nas-nuvens':JSON.stringify({worlds:[0,1,2].map(()=>({stars:0,item:true,complete:true}))})})});
+ assert.equal(three.nodes['world-volcano'].getAttribute('aria-disabled'),'true');
+ const store=storage({'sanduba-nas-nuvens':JSON.stringify(reefDone)});const h=harness({store});
+ assert.equal(h.nodes['world-volcano'].getAttribute('aria-disabled'),'false');
+ h.nodes['world-volcano'].onclick();assert.equal(h.state.level,4);h.state.stars[0].taken=true;finish(h);
+ const worlds=JSON.parse(store.getItem('sanduba-nas-nuvens')).worlds;
+ assert.equal(worlds.length,5);assert.deepEqual(worlds[4],{stars:1,item:true,complete:true});
+ const again=harness({store});assert.equal(again.nodes['stars-4'].textContent,'🔥 1 / 5 · Frasco de Lava · Concluído');
+});
+test('reef leads to volcano, flask saves ember count and replay resets the flask',()=>{
+ const h=harness({store:storage({'sanduba-nas-nuvens':JSON.stringify({worlds:[0,1,2].map(()=>({stars:0,item:true,complete:true}))})})});
+ h.nodes['world-ocean'].onclick();finish(h);h.nodes.continue.onclick();
+ assert.equal(h.state.level,4);assert.match(h.nodes['touch-tip'].innerHTML,/SALTO/);
+ h.state.stars[1].taken=true;finish(h);assert.match(h.nodes['modal-title'].textContent,/Frasco/);
+ assert.match(h.nodes['stars-4'].textContent,/1 \/ 5/);
+ h.nodes.replay.onclick();assert.equal(h.state.level,4);assert.equal(h.state.complete,false);assert.equal(h.state.item.taken,false);
+ h.nodes['home-button'].onclick();h.nodes['world-volcano'].onclick();assert.equal(h.state.level,4);
+ finish(h);assert.ok(h.nodes['stars-4'].textContent.startsWith('🔥 1 / 5'));h.nodes.continue.onclick();assert.equal(h.state.level,0);
+});
+
+test('pause freezes the eruption and its warning resumes at the same instant',()=>{
+ const h=harness({store:storage({'sanduba-nas-nuvens':JSON.stringify(reefDone)})});h.nodes['world-volcano'].onclick();h.tick(120);
+ const b=h.state.lava.shot;assert.ok(b);
+ h.nodes.pause.onclick();const age=b.age;h.tick(360);assert.equal(b.age,age);
+ h.nodes.continue.onclick();h.tick(10);assert.ok(b.age>age);
+});
+test('lava hit explains itself and is logged like a fall',()=>{
+ const h=harness({store:storage({'sanduba-nas-nuvens':JSON.stringify(reefDone)})});h.nodes['world-volcano'].onclick();
+ const seen=[];h.console.info=(...a)=>seen.push(a);
+ const p=h.state.player;
+ // Force a hit by standing inside the impact splash.
+ h.state.lava.shot={i:2,x:p.x+p.w/2,y:p.y+p.h,side:-1,age:1.05+1.25+.05};h.tick(2);
+ assert.equal(h.state.rescueReason,'lava');assert.ok(h.nodes.toast.textContent.includes('lava'));assert.equal(seen.length,1);
 });

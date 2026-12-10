@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 
-test('standalone HTML boots the bundled four-world game without external files',()=>{
+test('standalone HTML boots the bundled five-world game without external files',()=>{
  const html=fs.readFileSync(path.join(__dirname,'Sanduba nas Nuvens.html'),'utf8');
  assert.ok(html.includes('<title>As aventuras do Sanduba</title>'));
  assert.ok(html.includes('aria-label="As aventuras do Sanduba"'));
@@ -14,7 +14,7 @@ test('standalone HTML boots the bundled four-world game without external files',
  assert.ok(!html.includes('rel="stylesheet"'));
  assert.ok(!html.includes('assets/touquinha.svg'));
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
- assert.equal(scripts.length,6);
+ assert.equal(scripts.length,8);
  const ctx2d=new Proxy({}, {get(o,k){if(k in o)return o[k];
   if(k==='createLinearGradient')return ()=>({addColorStop(){}});
   if(k==='getImageData')return ()=>({data:new Uint8ClampedArray(4)});
@@ -30,11 +30,13 @@ test('standalone HTML boots the bundled four-world game without external files',
  vm.createContext(sandbox);
  for(const script of scripts)vm.runInContext(script,sandbox);
  assert.equal(typeof sandbox.SandubaEngine.create,'function');
- assert.equal(sandbox.SandubaMusic.tracks.length,4);
+ assert.equal(sandbox.SandubaMusic.tracks.length,5);
  assert.ok(sandbox.SandubaAssets.swim.startsWith('data:image/webp;base64,'));
  assert.ok(sandbox.SandubaAssets.swimKick.startsWith('data:image/webp;base64,'));
  assert.ok(sandbox.SandubaAssets.fish.startsWith('data:image/webp;base64,'));
  assert.ok(sandbox.SandubaAssets.jelly.startsWith('data:image/webp;base64,'));
+ for(const k of ['volcano','rock','ember','flask'])assert.ok(sandbox.SandubaAssets[k].startsWith('data:image/'),k);
+ assert.equal(typeof sandbox.SandubaLava.step,'function');assert.equal(typeof sandbox.SandubaEruptionArt,'function');
  nodes['world-ocean'].onclick();
  assert.doesNotThrow(()=>frame(16));
  assert.equal(nodes['level-number'].textContent.includes('RECIFE'),true);

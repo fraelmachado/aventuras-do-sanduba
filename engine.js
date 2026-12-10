@@ -1,12 +1,13 @@
 (function(root){
 'use strict';
-const names=['Jardim dos Pulos','Nuvens de Algodão','Céu Estrelado','Recife dos Abraços'];
-const itemNames=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração'];
+const names=['Jardim dos Pulos','Nuvens de Algodão','Céu Estrelado','Recife dos Abraços','Vulcão das Brasas'];
+const itemNames=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração','Frasco de Lava'];
 const buildWorld=typeof module!=='undefined'?require('./worlds.js'):root.SandubaWorlds;
+const Lava=typeof module!=='undefined'?require('./lava.js'):root.SandubaLava;
 const CRUMBLE=0.85,REAPPEAR=2.8;
 function platform(x,y,w=170,extra={}){return {x,y,baseX:x,baseY:y,w,h:30,kind:'island',spring:false,checkpoint:false,moving:false,ax:0,ay:0,phase:0,speed:1,remaining:CRUMBLE,gone:0,...extra};}
 function create(level=0){
- level=Math.max(0,Math.min(3,level));let platforms,sections,width,starIndices,goalIndex,bow,winds=[],bells=[],currents=[],animals=[],checkpoints=[];
+ level=Math.max(0,Math.min(names.length-1,level));let platforms,sections,width,starIndices,goalIndex,bow,winds=[],bells=[],currents=[],animals=[],checkpoints=[];
  if(level===0){
   const xs=[0,260,475,690,905,1120,1335,1550,1765,1980,2220,2440,2660,2880,3100,3320,3540,3760,4000,4240,4460,4680,4900,5120,5340,5560,5760,5940];
   const ys=[530,510,480,525,470,375,485,395,500,520,490,455,500,465,420,460,500,460,520,480,435,480,440,485,450,500,475,500];
@@ -18,8 +19,8 @@ function create(level=0){
   ({platforms,sections,width,starIndices,goalIndex,bow,winds,bells,currents,animals,checkpoints}=buildWorld(level,platform));
  }
  const water=level===3,goalPlatform=platforms[goalIndex];
- const item={...bow,name:itemNames[level]};
- return {winds,bells,currents,animals,checkpoints,bridgeTimers:[0,0,0],level,name:names[level],width,sections,activeSection:0,time:0,platforms,player:{x:70,y:water?310:466,w:48,h:64,vx:0,vy:0,grounded:!water,face:1,coyote:0.12,buffer:0,support:0,jumpHeld:false,jumpCut:false,springFlight:false,gliding:false,landTimer:0,invulnerable:0},checkpoint:0,stars:water?[[440,320],[1070,150],[2050,440],[3310,280],[3860,430]].map(([x,y])=>({x,y,taken:false})):starIndices.map(v=>typeof v==='number'?{i:v,dx:0,dy:0}:v).map(({i,dx,dy})=>({x:platforms[i].x+platforms[i].w/2+dx,y:platforms[i].baseY-55+dy,taken:false})),item,bow:item,goal:water?{x:4470,y:310,platform:-1}:{x:goalPlatform.x+goalPlatform.w/2,y:goalPlatform.y,platform:goalIndex},rescues:0,complete:false,events:[]};
+ const item={...bow,taken:false,name:itemNames[level]}; // ponytail: volcano bow is null, item has no x/y (the flask is the goal)
+ return {...(level===4?{lava:Lava.create()}:{}),winds,bells,currents,animals,checkpoints,bridgeTimers:[0,0,0],level,name:names[level],width,sections,activeSection:0,time:0,platforms,player:{x:70,y:water?310:466,w:48,h:64,vx:0,vy:0,grounded:!water,face:1,coyote:0.12,buffer:0,support:0,jumpHeld:false,jumpCut:false,springFlight:false,gliding:false,landTimer:0,invulnerable:0},checkpoint:0,stars:water?[[440,320],[1070,150],[2050,440],[3310,280],[3860,430]].map(([x,y])=>({x,y,taken:false})):starIndices.map(v=>typeof v==='number'?{i:v,dx:0,dy:0}:v).map(({i,dx,dy})=>({x:platforms[i].x+platforms[i].w/2+dx,y:platforms[i].baseY-55+dy,taken:false})),item,bow:item,goal:water?{x:4470,y:310,platform:-1}:{x:goalPlatform.x+goalPlatform.w/2,y:goalPlatform.y,platform:goalIndex},rescues:0,complete:false,events:[]};
 }
 function collect(s){
  const p=s.player,cx=p.x+p.w/2,cy=p.y+p.h/2;
@@ -80,7 +81,7 @@ function step(s,input={},dt){
  const direction=(input.right?1:0)-(input.left?1:0);p.vx=direction*275;if(direction)p.face=direction;
  if(p.buffer>0&&p.coyote>0){p.vy=-620;p.grounded=false;p.coyote=0;p.buffer=0;p.jumpCut=false;p.springFlight=false;p.gliding=false;s.events.push('jump');}
  if(!p.jumpHeld&&!p.jumpCut&&!p.springFlight&&p.vy<0){p.vy=Math.max(p.vy,-265);p.jumpCut=true;}
- p.gliding=s.level>0&&!p.grounded&&p.jumpHeld&&(p.vy>=0||p.gliding);
+ p.gliding=(s.level===1||s.level===2)&&!p.grounded&&p.jumpHeld&&(p.vy>=0||p.gliding);
  const wind=p.gliding?s.winds.find(w=>p.x+p.w/2>w.x&&p.x+p.w/2<w.x+w.w&&p.y+p.h/2>w.y&&p.y+p.h/2<w.y+w.h):null;
  const oldBottom=p.y+p.h;p.x=Math.max(0,Math.min(s.width-p.w,p.x+p.vx*dt));p.vy+=1450*dt;if(p.gliding){p.vy=Math.min(p.vy,115);if(wind)p.vy=Math.max(-wind.lift,p.vy-2900*dt);}p.y+=p.vy*dt;p.grounded=false;p.support=-1;
  if(p.vy>=0){for(let i=0;i<s.platforms.length;i++){
@@ -93,12 +94,18 @@ function step(s,input={},dt){
   }
  }}
  collect(s);
- if(p.y>(s.level===0?740:s.platforms[s.checkpoint].y+680)){s.lastFall={x:Math.round(p.x),y:p.y};for(const q of s.platforms){q.remaining=CRUMBLE;q.gone=0;}const q=s.platforms[s.checkpoint];Object.assign(p,{x:q.x+30,y:q.y-p.h,vx:0,vy:0,grounded:true,support:s.checkpoint,coyote:0.12,buffer:0,jumpCut:false,springFlight:false,gliding:false,landTimer:0.16});s.bridgeTimers.fill(0);for(const b of s.bells)b.near=false;s.rescues++;s.events.push('rescue');}
+ const burned=s.lava&&Lava.step(s,dt);
+ if(burned||p.y>(s.level===0?740:s.platforms[s.checkpoint].y+680)){
+  if(s.lava){s.lava.shot=null;s.lava.cooldown=1.65;}
+  if(burned)s.events.push('lavaHit');
+  s.rescueReason=burned?'lava':'fall';
+  s.lastFall={x:Math.round(p.x),y:p.y};for(const q of s.platforms){q.remaining=CRUMBLE;q.gone=0;}const q=s.platforms[s.checkpoint];Object.assign(p,{x:q.x+30,y:q.y-p.h,vx:0,vy:0,grounded:true,support:s.checkpoint,coyote:0.12,buffer:0,jumpCut:false,springFlight:false,gliding:false,landTimer:0.16});s.bridgeTimers.fill(0);for(const b of s.bells)b.near=false;s.rescues++;s.events.push('rescue');}
  let active=0;for(let i=1;i<s.sections.length;i++)if(p.x+p.w/2>=s.sections[i].x)active=i;if(active!==s.activeSection){s.activeSection=active;s.events.push('section');}
- atGoal(s,p.grounded&&p.support===s.goal.platform&&p.x+p.w>s.goal.x-25);
+ if(s.level===4){if(Math.hypot(p.x+p.w/2-s.goal.x,p.y+p.h/2-(s.goal.y-38))<44){s.item.taken=true;atGoal(s,true);}}
+ else atGoal(s,p.grounded&&p.support===s.goal.platform&&p.x+p.w>s.goal.x-25);
 }
 function returnToItem(s){
- if(s.item.taken||s.complete)return false;
+ if(s.item.taken||s.complete||s.level===4)return false;
  const p=s.player;
  if(s.level===3){
   s.checkpoint=2;const q=s.checkpoints[2];Object.assign(p,{x:q.x,y:q.y,vx:0,vy:0,invulnerable:.8});

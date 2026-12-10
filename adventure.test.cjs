@@ -3,11 +3,11 @@ const assert=require('node:assert/strict');
 const E=require('./engine.js');
 
 test('every world has a distinct mandatory item before its goal',()=>{
- const names=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração'];
- for(let i=0;i<4;i++){
+ const names=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração','Frasco de Lava'];
+ for(let i=0;i<5;i++){
   const s=E.create(i);
   assert.equal(s.item.name,names[i]);
-  assert.ok(s.item.x<s.goal.x);
+  assert.ok(i===4?s.item.x===undefined:s.item.x<s.goal.x); // the volcano flask is the goal itself
   assert.equal(s.stars.length,5);
   assert.equal(s.sections.length,3);
  }

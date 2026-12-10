@@ -21,6 +21,17 @@ function build(level,P){
   platforms.push(P(1750,265,220,{kind:'moon',optional:true}));
   bow={x:1840,y:210,taken:false};width=5290;goalIndex=16;starIndices=[2,6,8,{i:11,dx:-153,dy:-145},15];
   sections=[{x:0,name:'Sininhos na escuridão',hint:'Encoste no sininho para acender a ponte. Você pode tocar de novo!'},{x:960,name:'A melodia das estrelas',hint:'A luz tem seu tempo. Observe o caminho antes de sair.'},{x:2310,name:'O último voo',hint:'Pontes de luz e guarda-chuva levam até a chegada brilhante.'}];
+ }else if(level===4){
+  const stones=[[0,530,245],[340,512,155],[600,465,145],[865,435,140],[1100,475,140],
+    [1340,490,230],[1675,440,135],[1920,380,130],[2160,335,145],[2410,385,165],
+    [2700,435,215],[3020,455,145],[3300,410,125],[3540,450,135],[3790,400,155],[4050,380,255]];
+  const drift={3:[18,10],6:[16,16],7:[10,20],9:[18,16],11:[21,13],13:[16,20],14:[12,10]};
+  platforms=stones.map(([x,y,w],i)=>{const [ax,ay]=drift[i]||[0,0];
+   return P(x,y,w,{kind:'basalt',checkpoint:[0,5,10].includes(i),moving:!!ay,ax,ay,phase:i*.6,speed:.95});});
+  starIndices=[1,4,{i:5,dx:0,dy:-137},8,12];goalIndex=15;width=4350;bow=null;
+  sections=[{x:0,name:'Pedras de brasa',hint:'Olhe a cratera! Saia da pedra marcada antes de a lava cair.'},
+    {x:1340,name:'A escada de basalto',hint:'Agora a lava pode mirar qualquer pedra. Se a sua for marcada, pule!'},
+    {x:2700,name:'À beira da cratera',hint:'A cratera ficou agitada: a lava vem mais rápido. Pegue o frasco!'}];
  }else{
   // Open swimming corridor. Checkpoints are buoys, independent of the decorative reef ledges.
   width=4600;platforms=[];goalIndex=-1;

@@ -11,14 +11,14 @@
   let state=null, mode='home', last=0, clock=0, accumulator=0;
   let muted=true, audio=null, toastUntil=0, modalAction=null, results=[], particles=[];
   const STORAGE='sanduba-nas-nuvens';
-  const ITEM_NAMES=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração'];
-  const ITEM_ICONS=['✿','☁','☾','♡'];
-  const CARD_IDS=['world-garden','world-sky','world-night','world-ocean'];
+  const ITEM_NAMES=['Flor Dourada','Gota de Nuvem','Luazinha','Pérola-Coração','Frasco de Lava'];
+  const ITEM_ICONS=['✿','☁','☾','♡','⚗'];
+  const CARD_IDS=['world-garden','world-sky','world-night','world-ocean','world-volcano'];
   // ponytail: lê a chave antiga como reserva para não perder o progresso de quem jogou antes do rename; o próximo save() já grava na chave nova. Remover quando ninguém mais tiver save antigo.
   function load(){
     try{
       const raw=JSON.parse(localStorage.getItem(STORAGE)||localStorage.getItem('pudim-nas-nuvens')||'{}');
-      const worlds=Array.isArray(raw.worlds)?raw.worlds.slice(0,4).map(w=>w?{stars:Math.max(0,Math.min(5,Number(w.stars)||0)),item:!!(w.item||w.bow),complete:!!(w.complete||w.bow)}:null):[];
+      const worlds=Array.isArray(raw.worlds)?raw.worlds.slice(0,5).map(w=>w?{stars:Math.max(0,Math.min(5,Number(w.stars)||0)),item:!!(w.item||w.bow),complete:!!(w.complete||w.bow)}:null):[];
       return {worlds,sound:!!raw.sound};
     }catch{return {worlds:[],sound:false};}
   }
@@ -26,9 +26,9 @@
   const saved=load();
   function unlocked(i){return i===0||!!saved.worlds[i-1]?.complete;}
   function cards(){
-    for(let i=0;i<4;i++){
+    for(let i=0;i<5;i++){
       const w=saved.worlds[i],card=$(CARD_IDS[i]),open=unlocked(i);
-      $('stars-'+i).textContent=w?'★'.repeat(w.stars)+'☆'.repeat(5-w.stars)+(w.item?' · '+ITEM_NAMES[i]:'')+(w.complete?' · Concluído':''):'';
+      $('stars-'+i).textContent=w?(i===4?`🔥 ${w.stars} / 5`:'★'.repeat(w.stars)+'☆'.repeat(5-w.stars))+(w.item?' · '+ITEM_NAMES[i]:'')+(w.complete?' · Concluído':''):'';
       const reason=open?'':`Conclua ${SandubaEngine.names[i-1]} com ${ITEM_NAMES[i-1]} para desbloquear.`;
       card.setAttribute('aria-disabled',String(!open));card.setAttribute('aria-label',`${SandubaEngine.names[i]}. ${reason||'Disponível.'}`);
       card.title=reason;card.classList.toggle('locked',!open);
@@ -43,10 +43,11 @@
     muted=!on;saved.sound=on;save();
     $('sound').textContent=on?'♪':'♫';$('sound-home').textContent=on?'♪ Desligar a música':'♫ Ligar a música';
     for(const b of [$('sound'),$('sound-home')]){b.setAttribute('aria-label',on?'Desativar som':'Ativar som');b.title=on?'Desativar som':'Ativar som';b.classList.toggle('enabled',on);}
+    if(!silent&&on)try{ensureAudio();}catch{muted=true;}
     if(!silent)tone('star');syncMusic();
   }
   function tone(type) {
-    if(muted || type==='land' || type==='section')return;
+    if(muted || !audio || type==='land' || type==='section')return;
     try {
       ensureAudio();
       const notes = {win:[523,659,784,1047],star:[880,1175],item:[659,880,1047],spring:[330,660],bell:[659,880,1318],checkpoint:[523,784],rescue:[330,392],jump:[350]}[type]||[];
@@ -58,6 +59,13 @@
         o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+.26);
       });
     }catch{muted=true;}
+  }
+  function rumble(launch){
+    if(muted||!audio)return;
+    const at=audio.currentTime,o=audio.createOscillator(),g=audio.createGain(),length=launch?.38:.19;
+    o.type='triangle';o.frequency.setValueAtTime(launch?152:102,at);o.frequency.exponentialRampToValueAtTime(44,at+length);
+    g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.085,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+length);
+    o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+length+.02);
   }
   function notify(text,duration=4.5) {
     $('toast').textContent=text;$('toast').classList.add('show');toastUntil=clock+duration;
@@ -74,26 +82,27 @@
   function hud() {
     if(!state)return;
     const section=state.sections?.[state.activeSection||0];
-    $('level-number').textContent=`${['JARDIM','NUVENS','ESTRELAS','RECIFE'][state.level]} · TRECHO ${(state.activeSection||0)+1} / 3`;
+    $('level-number').textContent=`${['JARDIM','NUVENS','ESTRELAS','RECIFE','VULCÃO'][state.level]} · TRECHO ${(state.activeSection||0)+1} / 3`;
     const lit=Math.max(...state.bridgeTimers);
-    $('mechanic').textContent=state.level===3?'◌ Segure ↑ (ou Espaço/W) para subir · solte para descer':state.level===0?'':state.level===1?(state.player.gliding?'☂ Guarda-chuva aberto · solte para descer':'☂ Segure ↑ (ou Espaço/W) no ar para planar'):lit>0?`♫ Pontes acesas · ${lit.toFixed(1)} s`:'♫ Encoste no sininho para revelar a ponte';
+    $('mechanic').textContent=state.level===4?(state.lava.shot?'Lava! Evite a pedra marcada':'Pegue o frasco com lava'):state.level===3?'◌ Segure ↑ (ou Espaço/W) para subir · solte para descer':state.level===0?'':state.level===1?(state.player.gliding?'☂ Guarda-chuva aberto · solte para descer':'☂ Segure ↑ (ou Espaço/W) no ar para planar'):lit>0?`♫ Pontes acesas · ${lit.toFixed(1)} s`:'♫ Encoste no sininho para revelar a ponte';
     $('level-name').textContent=section?.name||state.name;
-    $('counter').textContent=`${state.level===3?'◉':'★'} ${state.stars.filter(s=>s.taken).length} / 5`;
+    $('counter').textContent=`${state.level===4?'🔥':state.level===3?'◉':'★'} ${state.stars.filter(s=>s.taken).length} / 5`;
+    $('counter').setAttribute('aria-label',state.level===4?'Foguinhos coletados':state.level===3?'Conchas coletadas':'Estrelas coletadas');
     $('item-status').textContent=ITEM_ICONS[state.level];
     $('item-status').classList.toggle('found',state.item.taken);
-    $('item-status').title=state.item.taken?`${state.item.name} encontrada!`:`Encontre ${state.item.name} para concluir`;
+    $('item-status').title=state.item.taken?`${state.item.name} ${state.level===4?'encontrado':'encontrada'}!`:`Encontre ${state.item.name} para concluir`;
     $('item-status').setAttribute('aria-label',$('item-status').title);
     $('return-item').hidden=!state.offeredReturn||state.item.taken;
     $('return-item').textContent=`↶ Voltar para buscar ${state.item.name}`;
     $('progress').firstElementChild.style.width=Math.min(100,state.player.x/(state.width||2440)*100)+'%';
   }
-  function start(level=0) {
+  function start(level=0,fromGesture=true) {
     state=SandubaEngine.create(level);document.body.dataset.world=String(level+1);mode='playing';clearKeys();particles=[];
     $('return-item').hidden=true;
-    if(!muted)try{ensureAudio();}catch{muted=true;}
+    if(fromGesture&&!muted)try{ensureAudio();}catch{muted=true;}
     $('home').hidden=true;$('modal').hidden=true;$('help').disabled=false;$('hud').hidden=false;$('touch').hidden=false;
     document.body.classList.add('playing');renderer.resize();hud();
-    $('touch-tip').innerHTML=level===0?'TOQUE: SALTO CURTO<br>SEGURE: SALTO ALTO':level===3?'SEGURE: SUBIR<br>SOLTE: DESCER DEVAGAR':'SEGURE NO AR: PLANAR<br>SOLTE: DESCER';
+    $('touch-tip').innerHTML=(level===0||level===4)?'TOQUE: SALTO CURTO<br>SEGURE: SALTO ALTO':level===3?'SEGURE: SUBIR<br>SOLTE: DESCER DEVAGAR':'SEGURE NO AR: PLANAR<br>SOLTE: DESCER';
     document.querySelector('[data-key="jump"]').textContent=level===3?'Subir ↑':'Pular ↑';
     notify(state.sections[0].hint,6);
     $('pause').focus({preventScroll:true});
@@ -121,36 +130,37 @@
     results[state.level]={stars:n,item:true};
     const best=saved.worlds[state.level]||{stars:0,item:false,complete:false};
     saved.worlds[state.level]={stars:Math.max(best.stars,n),item:true,complete:true};save();cards();
-    const end=state.level===3;
-    modal(end?'A aventura brilhou, Sanduba!':state.level===0?'O jardim é seu!':state.level===1?'Que voo bonito!':'As estrelas são suas!',
-      end?`Você encontrou a Pérola-Coração e atravessou o arco de coral!\n${results.reduce((a,r)=>a+(r?.stars||0),0)} colecionáveis nesta aventura.\nUm beijinho para guardar no coração. ♡`:
+    const end=state.level===4;
+    modal(end?'Frasco de lava encontrado!':state.level===0?'O jardim é seu!':state.level===1?'Que voo bonito!':state.level===2?'As estrelas são suas!':'O recife é seu!',
+      end?`Você atravessou a cratera e pegou o frasco com lava.\n${results.reduce((a,r)=>a+(r?.stars||0),0)} colecionáveis nesta aventura.\nUm beijinho para guardar no coração. ♡`:
       `${n} de 5 ${state.level===3?'conchas':'estrelas'} · ${state.item.name} encontrada!\n${n===5?'Todas as descobertas desta fase são suas.':'Você pode voltar para descobrir outros caminhos.'}`,
-      end?'Começar outra aventura':['Voar pelas nuvens →','Acender as estrelas →','Nadar no recife →'][state.level],()=>{if(end)results=[];start(end?0:state.level+1);},end?'♡':'✦',end?'FIM DA AVENTURA':'AVENTURA CONCLUÍDA');
+      end?'Começar outra aventura':['Voar pelas nuvens →','Acender as estrelas →','Nadar no recife →','Explorar o vulcão →'][state.level],()=>{if(end)results=[];start(end?0:state.level+1);},end?'🌋':'✦',end?'FIM DA AVENTURA':'AVENTURA CONCLUÍDA');
   }
   function events() {
     for(const event of state.events) {
       tone(event);
+      if(event==='eruption'||event==='lavaImpact')rumble(event==='eruption');
       if(event==='bell')notify('As estrelas acenderam! Siga até a próxima ilha.',3);
       if(event==='rescue'){
         if(state.rescueReason!=='animal')console.info('queda',{mundo:state.level+1,trecho:state.activeSection+1,x:state.lastFall.x});
-        state.rescueAt=clock;notify(state.level===3?state.rescueReason==='animal'?'Você encostou em um animal. De volta à última boia! ♡':'De volta à última boia. Você consegue! ♡':'De volta à bandeirinha. Você consegue! ♡',3);
+        state.rescueAt=clock;notify(state.rescueReason==='lava'?'A lava pegou! De volta à bandeirinha.':state.level===3?state.rescueReason==='animal'?'Você encostou em um animal. De volta à última boia! ♡':'De volta à última boia. Você consegue! ♡':'De volta à bandeirinha. Você consegue! ♡',3);
         const p=state.player;
         for(let i=0;i<12;i++)particles.push({x:p.x+p.w/2+Math.cos(i*.52)*26,y:p.y+p.h/2+Math.sin(i*.52)*20,vx:Math.cos(i*.52)*30,vy:-25+Math.sin(i*.52)*20,life:.7,color:'#fffaf0'});
       }
       if(event==='checkpoint')notify(state.level===3?'Boia ativada! Agora você volta para cá.':'Bandeirinha acesa! Agora você volta para cá.',3);
-      if(event==='section')notify(state.sections?.[state.activeSection]?.hint||'Um novo caminho!',5);
+      if(event==='section'&&!state.events.includes('rescue'))notify(state.sections?.[state.activeSection]?.hint||'Um novo caminho!',5);
       if(event==='item')notify(`${state.item.name} encontrada! Agora siga até a chegada. ♡`);
       if(event==='needItem'){state.offeredReturn=true;notify(`A chegada espera por ${state.item.name}. Use “Voltar para buscar” se quiser!`,5);}
       if(['star','item','checkpoint','land','spring'].includes(event)) {
         const p=state.player,amount=event==='land'?5:14;
         for(let i=0;i<amount;i++)particles.push({x:p.x+p.w/2,y:p.y+(event==='land'?p.h:20),vx:Math.cos(i*2.4)*60,vy:Math.sin(i*2.4)*60-20,life:event==='land'?.4:1,color:event==='item'?'#c4a9e0':event==='land'?'#e3e0b8':'#f4d391'});
       }
-      if(event==='win'){state.endingTime=0;mode='ending';clearKeys();notify('Um abraço e um beijinho para celebrar! ♡',4);}
+      if(event==='win'){state.endingTime=0;mode='ending';clearKeys();notify(state.level===4?'Você pegou o frasco com lava! ♡':'Um abraço e um beijinho para celebrar! ♡',4);}
     }
   }
   $('start').onclick=()=>{results=[];start();};
   $('world-garden').onclick=()=>{results=[];start(0);};
-  for(let i=1;i<4;i++)$(CARD_IDS[i]).onclick=()=>{if(!unlocked(i)){notify($(CARD_IDS[i]).title,5);return;}results=[];start(i);};
+  for(let i=1;i<5;i++)$(CARD_IDS[i]).onclick=()=>{if(!unlocked(i)){notify($(CARD_IDS[i]).title,5);return;}results=[];start(i);};
   $('continue').onclick=()=>modalAction?.();$('home-button').onclick=home;$('pause').onclick=pause;
   $('replay').onclick=()=>start(state.level);
   $('return-item').onclick=()=>{
@@ -168,7 +178,7 @@
   $('help').onclick=()=>{
     const previous=mode;mode='help';
     modal('Aprenda os pequenos truques',
-      '← → ou A / D para se mover. ↑ (ou Espaço/W) para pular ou subir; na tela de toque, use o botão com ↑.\nJardim: pressione e solte rapidamente para um salto curto; segure para pular alto.\nNuvens e estrelas: segure ↑ (ou Espaço/W) no ar para abrir o guarda-chuva; solte para descer.\nNoite: encoste nos sininhos para acender pontes temporárias.\nRecife: segure ↑ (ou Espaço/W) para subir; solte para descer devagar. Encostar num animal leva você de volta à última boia.\nBandeirinhas e boias são pontos de retorno. Estrelas e conchas são opcionais. Encontre o item especial de cada mundo antes da chegada.',
+      '← → ou A / D para se mover. ↑ (ou Espaço/W) para pular ou subir; na tela de toque, use o botão com ↑.\nJardim: pressione e solte rapidamente para um salto curto; segure para pular alto.\nNuvens e estrelas: segure ↑ (ou Espaço/W) no ar para abrir o guarda-chuva; solte para descer.\nNoite: encoste nos sininhos para acender pontes temporárias.\nRecife: segure ↑ (ou Espaço/W) para subir; solte para descer devagar. Encostar num animal leva você de volta à última boia.\nVulcão: a marca na pedra avisa onde a lava vai cair. Se ela tocar em você, volte à bandeirinha. Os foguinhos são opcionais. Pegue o frasco com lava para passar.\nBandeirinhas e boias são pontos de retorno. Estrelas, conchas e foguinhos são opcionais. Encontre o item especial de cada mundo antes da chegada.',
       'Vamos lá!',()=>{mode=previous;$('modal').hidden=true;$('help').disabled=false;(mode==='home'?$('start'):$('pause')).focus({preventScroll:true});});
   };
   const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
@@ -213,5 +223,10 @@
   cards();
   $('start').disabled=true;$('start').textContent='Preparando o jardim…';
   renderer.ready.then(()=>{$('start').disabled=false;$('start').innerHTML='Entrar no jardim <span>→</span>';});
+  if(document.body.dataset.entry==='volcano'){
+    const unlock=()=>{if(!muted&&!audio)try{ensureAudio();}catch{}};
+    addEventListener('pointerdown',unlock,{once:true});addEventListener('keydown',unlock,{once:true});
+    renderer.ready.then(()=>{if(mode==='home')start(4,false);});
+  }
   requestAnimationFrame(frame);
 })();

@@ -4,6 +4,7 @@ window.SandubaRenderer = function(canvas) {
   const c = canvas.getContext('2d');
   let width = 1100, height = 650, camera = 0, cameraY = 0, sprite = null, flight = null;
   const garden = new Image(), sky = new Image(), night = new Image(), reef = new Image(), source = new Image(), flightSource = new Image(), swimSource = new Image(), swimKickSource = new Image(), fishSource = new Image(), jellySource = new Image();
+  const volcano=new Image(), rock=new Image(), ember=new Image(), flask=new Image();
   function keyImage(image) {
         // Runtime color key for the intentionally green game sprite atlas.
         const atlas = document.createElement('canvas');
@@ -23,7 +24,7 @@ window.SandubaRenderer = function(canvas) {
     new Promise(resolve=>{swimKickSource.onload=resolve;swimKickSource.onerror=resolve;swimKickSource.src=SandubaAssets.swimKick;}),
     ...[[fishSource,SandubaAssets.fish],[jellySource,SandubaAssets.jelly]].map(([im,src])=>new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src=src;})),
     new Promise(resolve=>{flightSource.onload=()=>{flight=keyImage(flightSource);resolve();};flightSource.onerror=resolve;flightSource.src=SandubaAssets.flight;}),
-    ...[[sky,SandubaAssets.sky],[night,SandubaAssets.night],[reef,SandubaAssets.reef]].map(([im,src])=>new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src=src;})),
+    ...[[sky,SandubaAssets.sky],[night,SandubaAssets.night],[reef,SandubaAssets.reef],[volcano,SandubaAssets.volcano],[rock,SandubaAssets.rock],[ember,SandubaAssets.ember],[flask,SandubaAssets.flask]].map(([im,src])=>new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src=src;})),
     new Promise(resolve => { garden.onload = resolve; garden.onerror = resolve; garden.src = SandubaAssets.garden; }),
     new Promise(resolve => {
       source.onload = () => {
@@ -76,17 +77,19 @@ window.SandubaRenderer = function(canvas) {
     for(let k=0;k<5;k++)ellipse(x+Math.cos(k*1.257)*5*size,y-22*size+Math.sin(k*1.257)*5*size,4*size,3*size,petal,k*1.257);
     ellipse(x,y-22*size,2.7*size,2.7*size,'#eebf55');
   }
+  function paintingFrame(home,t){
+    const dw=Math.max(width+180,height*1.5),dh=dw/1.5;
+    return {dw,dh,left:(width-dw)/2-(home?Math.sin(t*.05)*8:Math.sin(camera/2100)*65),top:(height-dh)*.35};
+  }
   function background(level,t,home) {
-    const picture=level===1?sky:level===2?night:level===3?reef:garden;
+    const picture=level===1?sky:level===2?night:level===3?reef:level===4?volcano:garden;
     if(picture.complete&&picture.naturalWidth) {
-      const dw=Math.max(width+180,height*1.5),dh=dw/1.5;
-      const drift=home?Math.sin(t*.05)*8:Math.sin(camera/2100)*65;
-      c.drawImage(picture,(width-dw)/2-drift,(height-dh)*.35,dw,dh);
+      const f=paintingFrame(home,t);c.drawImage(picture,f.left,f.top,f.dw,f.dh);
     } else {c.fillStyle='#d8e7c6';c.fillRect(0,0,width,height);}
 
     if(!home) {
       // Calm the distant painting so real platforms remain easy to identify.
-      const mist=c.createLinearGradient(0,80,0,650);mist.addColorStop(0,'#f4f6db10');mist.addColorStop(.5,level===3?'#0b76961c':level===2?'#13194618':level===1?'#ebf3ff28':'#f3f6d352');mist.addColorStop(1,'#1e6b670a');c.fillStyle=mist;c.fillRect(0,0,width,height);
+      const mist=c.createLinearGradient(0,80,0,650);mist.addColorStop(0,'#f4f6db10');mist.addColorStop(.5,level===4?'#ffc48712':level===3?'#0b76961c':level===2?'#13194618':level===1?'#ebf3ff28':'#f3f6d352');mist.addColorStop(1,'#1e6b670a');c.fillStyle=mist;c.fillRect(0,0,width,height);
     }
     for(let i=0;i<32;i++) {
       const x=((i*137-camera*.15+t*(4+i%3))%(width+60)+width+60)%(width+60)-30;
@@ -131,7 +134,13 @@ window.SandubaRenderer = function(canvas) {
     const gone=q.gone>0;
     c.save();
     if(gone)c.globalAlpha=.15;
-    if(q.kind==='bridge') {
+    if(q.kind==='basalt') {
+      if(rock.naturalWidth){
+        const h=56+(index*11)%23;
+        c.save();c.translate(index%2?x+q.w:x,y-h*.055);c.scale(index%2?-1:1,1);
+        c.drawImage(rock,0,0,q.w,h);c.restore();
+      }
+    }else if(q.kind==='bridge') {
       const time=state.bridgeTimers[q.group],on=time>0;
       c.globalAlpha=on?(time<2?.7+Math.sin(t*12)*.25:1):.18;
       c.shadowColor='#ffdf85';c.shadowBlur=on?17:0;
@@ -209,6 +218,11 @@ window.SandubaRenderer = function(canvas) {
     const k=Math.min(1,a/.6),px=(p.x+p.w/2-camera)*(1-k)+x*k;
     if(state.level===3)swimmer(px,y-29+Math.sin(a*10)*4,a,p.face);
     else pig(px,y-8-Math.max(0,Math.sin((a-.6)*13))*10,94,a,{air:a>.6,face:p.face});
+    if(state.level===4&&flask.naturalWidth){
+      const fx=px+31,fy=y-90-Math.min(1,a)*14;
+      c.drawImage(flask,fx-16,fy-22,32,40);
+      for(let i=0;i<5;i++){const w=t*.7+i*1.257;star(fx+Math.cos(w)*29,fy+Math.sin(w)*25,3,'#fff3ae',w);}
+    }
     if(a>1.25){const rise=Math.min(1,(a-1.25)/1.3);c.globalAlpha=1-rise*.55;
       if(state.level===3){c.strokeStyle='#e6ffff';c.lineWidth=2;c.beginPath();c.arc(x+32,y-102-rise*90,29,0,Math.PI*2);c.stroke();}
       heart(x+32,y-102-rise*90,18+rise*5,'#f8a9bb');c.globalAlpha=1;
@@ -256,7 +270,12 @@ window.SandubaRenderer = function(canvas) {
     const home=!state||mode==='home';
     if(!home)camera=Math.max(0,Math.min(Math.max(0,(state.width||2440)-width),state.player.x-width*.32));else camera=0;
     background(state?.level||0,t,home);
-    cameraY=!home&&state.level>0&&state.level<3?Math.min(0,state.player.y-290):0;
+    cameraY=!home&&state.level>0&&state.level!==3?Math.min(0,state.player.y-290):0;
+    if(!home&&state.lava?.shot&&!state.complete){
+      // The sky dims while the crater rumbles, so the real ball stands out from the painting.
+      const b=state.lava.shot,L=SandubaLava,k=Math.max(0,Math.min(1,b.age/.45,1-(b.age-L.WARNING-L.FLIGHT)/L.SPLASH));
+      c.fillStyle=`rgba(46,14,30,${.24*k})`;c.fillRect(0,0,width,height);
+    }
     if(home) {
       const mobile=width<800,x=mobile?width*.72:width*.74,feet=mobile?height*.92:height*.85,h=mobile?205:345;
       leaf({w:h*.86},x-h*.43,feet+5,t);pig(x,feet,h,t);
@@ -270,16 +289,32 @@ window.SandubaRenderer = function(canvas) {
     for(const s of state.stars)if(!s.taken) {
       const x=s.x-camera,y=s.y+Math.sin(t*3+s.x)*4;
       if(x< -30||x>width+30)continue;
+      if(state.level===4){
+        if(ember.naturalWidth)c.drawImage(ember,x-18,y-23,36,45);
+        continue;
+      }
       if(state.level===3){shell(s.x,s.y,t,['#f3b5ae','#ffe0a6','#c7b9ec','#f6aaba','#f0d49a'][state.stars.indexOf(s)]);continue;}
       c.shadowColor='#ffe396';c.shadowBlur=18;star(x,y,17,'#ba813d',-.05);star(x,y-2,15,'#ffda78',-.05);c.shadowBlur=0;star(x-2,y-4,8,'#fff0b6',-.05);
       ellipse(x-6,y-8,2,2,'#fff9e8');
     }
-    if(!state.item.taken)specialItem(state.item,state.level,t);
-    arrival(state.goal.x-camera,state.goal.y,state.level,t);
+    if(state.level===4){
+      if(!state.complete&&flask.naturalWidth){
+        const x=state.goal.x-camera,y=state.goal.y-38+Math.sin(t*2)*3;
+        star(x+27,y-21,4+Math.sin(t*3),'#fff4bf');
+        c.drawImage(flask,x-26,y-31,52,62);
+      }
+    }else{
+      if(!state.item.taken)specialItem(state.item,state.level,t);
+      arrival(state.goal.x-camera,state.goal.y,state.level,t);
+    }
     if(state.level===0) {
       sign(165,405,'Segure para um salto maior ↑');
       sign(2040,330,'As folhas levam você ↔');
       sign(4070,320,'Nuvem dourada? Não demore!');
+    }
+    if(state.lava?.shot&&!state.complete){
+      const f=paintingFrame(false,t);
+      SandubaEruptionArt(c,state.lava.shot,{camera,cameraY,mouthX:f.left+f.dw*.605,mouthY:f.top+f.dh*.315});
     }
     const p=state.player;
     if(state.endingTime!==undefined)celebrate(state,t);else {
@@ -290,7 +325,7 @@ window.SandubaRenderer = function(canvas) {
     c.globalAlpha=1;
     }
     for(const a of particles){c.globalAlpha=Math.max(0,a.life);star(a.x-camera,a.y,a.life*5,a.color,a.life*2);}c.globalAlpha=1;c.restore();
-    if(state.complete&&state.level===3){
+    if(state.complete&&state.level===4){
       for(let k=0;k<28;k++){const x=(k*97+t*8)%width,y=(k*61+t*24)%height;star(x,y,3+k%4,k%2?'#ffe1a0':'#dfb3db',t*.2);}
       c.font='italic 26px Georgia';c.textAlign='center';c.fillStyle='#fff1c8';c.fillText('Fim da aventura ♡',width/2,120);
     }
